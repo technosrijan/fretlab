@@ -1,0 +1,4 @@
+/* 45-degree hatch for out-of-key chords. The only place a gradient is allowed. */
+.hatch {
+  background-image: repeating-linear-gradient(45deg, var(--crimson) 0 1px, transparent 1px 6px);
+}
