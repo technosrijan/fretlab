@@ -10,3 +10,8 @@
 - 2026-12-10 · Fix ranking: notes changed, motion, keeps root letter, stacked-thirds diatonic chord, triad over 4-note, sus last · Spec gives the first three; the rest make `G7 → Gmaj7` beat `G6` and `Dm/F` beat `Am7/G`.
 - 2026-12-10 · A raised 7th in a minor key drops its accidental (vii°7, not ♯vii°7) and carries the "harmonic minor" source tag · Spec numeral rule.
 - 2026-12-10 · Unspellable chords (a triple accidental) analyze as `outside` and are never diatonic instead of throwing · A key sweep found roots like E𝄫 + ♯9.
+- 2026-12-10 · Guitar samples 39 (E♭2) and 42 (G♭2) downloaded from gleitz/midi-js-soundfonts `FluidR3_GM/acoustic_guitar_nylon-mp3/{Eb2,Gb2}.mp3` · Spec's preferred source; same 128 kbps encoding as the existing grid. Credit to be added to Settings › About (CC BY 3.0).
+- 2026-12-10 · `stopAll(scope, fade)` replaces ChordLab's `stopAll(fade)`; `play()` calls `stopAll('music', 0.05)` · So the drone survives a new chord.
+- 2026-12-10 · Engine teardown runs registered hooks (drone, transport, metronome stop themselves) · A rebuilt context orphans their nodes, and the spec says to stop them when the page is hidden.
+- 2026-12-10 · Drone pluck peak is 0.8 before the −12 dB bus gain · Measured in headless Chromium: drone RMS ≈ chord peak RMS at 1.6, so halved. Needs an ear check on a real iPhone.
+- 2026-12-10 · Count-in clicks always sound; `click` only controls the clicks during the progression · A silent count-in would be a bare gap.

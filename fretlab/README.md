@@ -10,4 +10,4 @@ npm run dev
 npm run icons     # regenerate public/icons from design/icon.svg
 ```
 
-Status: M0 (scaffold) and M1 (theory and guitar engines) done. See DECISIONS.md.
+Status: M0 (scaffold), M1 (theory and guitar engines) and M2 (audio engine) done in code. Open `/#debug` to audition voicings, the drone and the transport. See DECISIONS.md.

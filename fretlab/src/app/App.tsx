@@ -2,8 +2,10 @@ import { Header } from './Header';
 import { TabBar } from './TabBar';
 import { Toast } from './Toast';
 import { TABS, tab } from './router';
+import { Debug } from '../modules/debug/Debug';
 
 export function App() {
+  if (location.hash === '#debug') return <Debug />;
   const title = TABS.find((t) => t.id === tab.value)!.label;
   return (
     <div class="shell">

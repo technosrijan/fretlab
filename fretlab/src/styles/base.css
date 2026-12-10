@@ -51,3 +51,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .sup { font-size: .62em; position: relative; top: -.42em; vertical-align: baseline; letter-spacing: 1px; }
 .numeral { font-family: var(--font-serif); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+
+.row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin: var(--s2) 0; }
+input, select { font: inherit; color: var(--ink); background: var(--surface); border: var(--hair) solid var(--rule); border-radius: var(--r-tile); padding: var(--s2) var(--s3); }
