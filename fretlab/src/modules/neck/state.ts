@@ -6,7 +6,7 @@ import { persisted } from '../../store/persist';
 
 export const neckKey = signal<Key>(key('C', 'major'));
 export const neckShow = signal<ShowMode>('degrees');
-export const neckChord = signal<number | 'none' | 'lab'>('none');        // diatonic degree index or Lab progression
+export const neckChord = signal<number | 'none' | 'lab' | 'adhoc'>('none');        // diatonic degree index or Lab progression
 export const neckVoicing = signal<'all' | Family>('all');
 export const neckVoicingIdx = signal(0);
 export const neckChromatic = signal(false);

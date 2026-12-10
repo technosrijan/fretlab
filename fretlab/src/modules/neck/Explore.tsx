@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'preact/hooks';
 import { audio } from '../../audio/engine';
 import { settings } from '../../state/settings';
-import { labChords as labChordsSig, labKey, labSlots } from '../../state/lab';
+import { labChords as labChordsSig, labKey, labSlots, neckAdhoc } from '../../state/lab';
 import { type Family, type Voicing, toMidi } from '../../guitar/fretboard';
 import { TUNING } from '../../guitar/tuning';
 import { voicingsForSlots } from '../lab/playback';
 import { voicingsFor } from '../../guitar/voicings';
 import { analyzeChord } from '../../theory/analyze';
-import { type Chord, chordPcs, chordTones, diatonic } from '../../theory/chords';
+import { type Chord, chordName, chordPcs, chordTones, diatonic } from '../../theory/chords';
 import { identify } from '../../theory/identify';
 import { numeral, numeralText } from '../../theory/numerals';
 import { pc } from '../../theory/pitch';
@@ -35,7 +35,7 @@ export function Explore({ width, viewportH }: { width: number; viewportH: number
   const sel = neckChord.value;
   const labChords = labChordsSig.value;
   const labVoicings = useMemo(() => (sel === 'lab' ? voicingsForSlots(labSlots.value, neckVoicing.value === 'all' ? 'shell' : neckVoicing.value) : []), [sel, labChords, neckVoicing.value]);
-  const chord: Chord | null = sel === 'none' ? null : sel === 'lab' ? labChords[labStep.value] ?? null : dia[sel].chord;
+  const chord: Chord | null = sel === 'none' ? null : sel === 'lab' ? labChords[labStep.value] ?? null : sel === 'adhoc' ? neckAdhoc.value : dia[sel].chord;
   const fam = neckVoicing.value;
   const voicings: Voicing[] = chord && fam !== 'all' ? (sel === 'lab' ? [labVoicings[labStep.value]].filter(Boolean) as Voicing[] : voicingsFor(chord, fam)) : [];
   const voicing = voicings.length ? voicings[neckVoicingIdx.value % voicings.length] : null;
@@ -81,10 +81,11 @@ export function Explore({ width, viewportH }: { width: number; viewportH: number
           <Segmented label="Show" value={neckShow.value} options={SHOWS} onChange={(v) => (neckShow.value = v)} />
         </div>
         <div class="row">
-          <select aria-label="Chord" value={String(sel)} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; neckChord.value = v === 'none' || v === 'lab' ? v : Number(v); neckVoicingIdx.value = 0; labStep.value = 0; }}>
+          <select aria-label="Chord" value={String(sel)} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; neckChord.value = v === 'none' || v === 'lab' || v === 'adhoc' ? v : Number(v); neckVoicingIdx.value = 0; labStep.value = 0; }}>
             <option value="none">No chord</option>
             {dia.map((d, i) => <option value={i}>{numeralText(numeral(k, d.chord))}</option>)}
             {labChords.length > 0 && <option value="lab">Lab progression</option>}
+            {neckAdhoc.value && <option value="adhoc">{chordName(neckAdhoc.value)}</option>}
           </select>
           <select aria-label="Voicing" value={fam} onChange={(e) => { neckVoicing.value = (e.target as HTMLSelectElement).value as 'all' | Family; neckVoicingIdx.value = 0; }}>
             {FAMILIES.map((f) => <option value={f.id}>{f.label}</option>)}

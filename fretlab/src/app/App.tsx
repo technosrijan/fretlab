@@ -4,6 +4,7 @@ import { Toast } from './Toast';
 import { TABS, tab } from './router';
 import { Debug } from '../modules/debug/Debug';
 import { LabScreen } from '../modules/lab/LabScreen';
+import { EarScreen } from '../modules/ear/EarScreen';
 import { NeckScreen } from '../modules/neck/NeckScreen';
 
 export function App() {
@@ -11,7 +12,7 @@ export function App() {
   const title = TABS.find((t) => t.id === tab.value)!.label;
   return (
     <div class="shell">
-      {tab.value === 'neck' ? <NeckScreen /> : tab.value === 'lab' ? <LabScreen /> : <><Header title={title} /><main class="screen"><p class="caption">{title}</p></main></>}
+      {tab.value === 'neck' ? <NeckScreen /> : tab.value === 'lab' ? <LabScreen /> : tab.value === 'ear' ? <EarScreen /> : <><Header title={title} /><main class="screen"><p class="caption">{title}</p></main></>}
       <TabBar />
       <Toast />
     </div>

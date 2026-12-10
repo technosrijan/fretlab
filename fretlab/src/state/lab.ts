@@ -13,3 +13,6 @@ export const labChords = computed(() => labSlots.value.map((s) => s.chord));
 export const labBpm = signal(80);
 export const labPattern = signal<Pattern>('block');
 export const labFamily = signal<Family>('shell');
+
+/** A single chord handed to Neck from elsewhere ("Show on neck" in Qualities). */
+export const neckAdhoc = signal<Chord | null>(null);

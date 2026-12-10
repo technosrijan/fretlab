@@ -22,3 +22,10 @@
 - Shell voicings need a 7th. Plain triads in a shell-family progression fall back to triad, then CAGED, then drop-2 voicings, so Pop, Doo-wop and Canon play. Same helper feeds Neck's "Lab progression" chord.
 - Chord editor's "inversion" is the slash-bass field (any pitch class), which is how inversions are written in the chord model.
 - Keep numerals across a mode change (major to minor) re-derives each chord from its numeral in the new key; within a mode it respells the same pitch shift relative to the new key.
+
+## M5 Qualities
+- ChordLab chord ids are kept as-is for storage and the learning model (`quality:min7`, `quality:m7b5`), not remapped to the theory catalog ids. `chordlabId` on the catalog maps them for Guitar voicings and Show on neck.
+- The replay button's ring changes ink (rule, then signal while sounding, then the answer's family ink); the thin envelope-following waveform ring from the restyle map is deferred to M9 polish.
+- Qualities settings (zen, auto-advance, arpeggio, guitar voicings) live in the `qualities` kv record; haptics and volume are the shared global settings.
+- "Show on neck" passes the chord through `neckAdhoc`, which Neck's chord select offers as its own entry; it does not overwrite the Lab progression.
+- Timer pause conditions: sheet open, page hidden, audio sick. Closing the settings sheet restarts a timer that Zen had stopped.
