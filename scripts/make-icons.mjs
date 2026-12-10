@@ -25,6 +25,7 @@ for (const [w, h, r] of SPLASH) {
     <defs><radialGradient id="g" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#3a2a6e"/><stop offset="1" stop-color="#15111f"/></radialGradient></defs>
     <rect width="${W}" height="${H}" fill="url(#g)"/></svg>`);
   await sharp(bg).composite([{ input: icon, left: Math.round((W - s) / 2), top: Math.round(H * 0.45 - s / 2) }])
-    .png({ compressionLevel: 9, palette: true }).toFile(`public/splash/${W}x${H}.png`);
+    // full colour and opaque, like the launch images in working examples (palette PNGs ruled out)
+    .removeAlpha().png({ compressionLevel: 9 }).toFile(`public/splash/${W}x${H}.png`);
 }
 console.log('splash written');

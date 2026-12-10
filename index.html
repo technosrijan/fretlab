@@ -23,8 +23,17 @@
 <link rel="apple-touch-startup-image" href="splash/750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="splash/640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <title>FretLab</title>
+<!-- First paint, before any script or stylesheet arrives. It matches the launch images (public/splash), so the
+     hand-off from iOS's launch image to the page is seamless, and it is what you see if iOS shows no image. -->
+<style>
+html,body{margin:0;background:#15111f}
+#boot{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse 60% 60% at 50% 45%,#3a2a6e,#15111f);transition:opacity .35s ease}
+#boot img{position:absolute;left:50%;top:45%;width:26vmin;height:26vmin;transform:translate(-50%,-50%);border-radius:22.5%}
+#boot.out{opacity:0}
+</style>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><img src="icons/icon-512.png" alt=""></div>
 <div id="app"></div>
 <script type="module" src="/src/main.tsx"></script>
 </body>
