@@ -10,4 +10,18 @@ npm run dev
 npm run icons     # regenerate public/icons from design/icon.svg
 ```
 
-Status: M0 (scaffold), M1 (theory and guitar engines) and M2 (audio engine) done in code. Open `/#debug` to audition voicings, the drone and the transport. See DECISIONS.md.
+```
+npm run shots     # screenshots of every tab in both themes (needs a running preview and playwright)
+```
+
+Status: all milestones M0 to M9 are built. Today (session planner, progress, settings), Lab, Neck, Ear (Degrees, Bass, Progressions, Qualities, Sing) work offline. Initial JS is about 80 KB gzipped, precache about 1.7 MB. See DECISIONS.md for every judgement call.
+
+## Device checklist (cannot be verified in a headless browser)
+
+1. Deploy `dist/` over HTTPS (Vercel or similar), open in Safari on the iPhone, Share, Add to Home Screen.
+2. Open once online, wait for sounds, then switch to airplane mode and relaunch: every tab should still play.
+3. Silent switch on and off, lock and unlock, a phone call or Control Center interruption: sound should resume after a tap.
+4. Drone and tanpura level by ear, headphones and speaker.
+5. Sing: allow the mic, sing a note and compare with a tuner. If a YIN frame costs more than 4 ms on the device, move it to an AudioWorklet (see DECISIONS.md M7).
+6. Guitar samples at the extreme registers of Degrees (clamped to MIDI 40 to 88).
+7. Settings, Export backup, then Import it back.

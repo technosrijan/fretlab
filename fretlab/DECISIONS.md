@@ -58,3 +58,11 @@
 - A snapshot of mastery is written once per day (at boot if there is data, and at session end) to feed the sparklines.
 - Storage persistence is requested after the first recorded session. Sing joins the plan only after the mic explainer was accepted and Degrees level 3 is unlocked.
 - First-run sheet is gated by kv `firstRun`. Reset clears all stores and settings.
+
+## M9 Polish
+
+- Initial JS is 79 KB gzipped, under the 90 KB budget, so tab roots stay eager and nothing is lazy-loaded. Precache is about 1.7 MB, under 3 MB.
+- Offline verified in headless Chromium: after the service worker took control, an offline reload and tab switching worked with no console errors.
+- `npm run shots` is a CommonJS script because it relies on a globally installed Playwright. Output goes to `shots/` (git-ignored).
+- Deferred: replay-ring waveform in Qualities, circle-of-fifths key picker, a global audio bar. The existing key picker and per-screen controls cover the same needs.
+- Separate repository and Vercel deploy were not done: this session can only push to `technosrijan/chordlab`, so the app lives in `fretlab/`.
