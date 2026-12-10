@@ -3,7 +3,7 @@ import { audio } from '../../audio/engine';
 import { model } from '../../learn/model';
 import { settings } from '../../state/settings';
 import { TUNING } from '../../guitar/tuning';
-import { Neck } from '../../ui/neck/Neck';
+import { ZoomableNeck } from '../../ui/neck/ZoomableNeck';
 import type { Marker } from '../../ui/neck/markers';
 import { haptic } from '../../ui/haptics';
 import { display } from '../../theory/pitch';
@@ -112,9 +112,7 @@ export function DrillRun(p: DrillRunProps) {
         {prompt.kind === 'build' && !answered && <p class="hint" style="margin:0">{taps.length} of {prompt.needed} tapped</p>}
         {answered && <p class={`hint ${answered.ok ? 'moss' : 'crimson'}`} id="drill-feedback" style="margin:0">{feedback}</p>}
       </div>
-      <div class="neckwrap">
-        <Neck width={p.width} viewportH={p.viewportH} leftHanded={s.leftHanded} markers={markers} extra={extra} onTap={onTap} />
-      </div>
+      <ZoomableNeck width={p.width} viewportH={p.viewportH} leftHanded={s.leftHanded} markers={markers} extra={extra} onTap={onTap} />
       {answered && (
         <div style="padding:var(--s3) var(--margin)">
           <button class="btn primary" id="drill-next" style="width:100%" onClick={next}>{last ? 'Finish' : 'Next'}</button>

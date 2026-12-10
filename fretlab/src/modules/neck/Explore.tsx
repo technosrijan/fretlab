@@ -15,7 +15,7 @@ import { ChordName } from '../../ui/ChordName';
 import { Numeral } from '../../ui/Numeral';
 import { Segmented, Toggle } from '../../ui/Controls';
 import { KeyPicker, keyLabel } from '../../ui/KeyPicker';
-import { Neck } from '../../ui/neck/Neck';
+import { ZoomableNeck } from '../../ui/neck/ZoomableNeck';
 import { type ShowMode, computeMarkers } from '../../ui/neck/markers';
 import { haptic } from '../../ui/haptics';
 import { neckChord, neckChromatic, neckKey, neckShow, neckTapped, neckVoicing, neckVoicingIdx, labStep } from './state';
@@ -105,9 +105,7 @@ export function Explore({ width, viewportH }: { width: number; viewportH: number
           </p>
         )}
       </div>
-      <div class="neckwrap" id="neckwrap">
-        <Neck width={width} viewportH={viewportH} leftHanded={s.leftHanded} markers={mk} onTap={onTap} active={activePos} />
-      </div>
+      <ZoomableNeck id="neckwrap" width={width} viewportH={viewportH} leftHanded={s.leftHanded} markers={mk} onTap={onTap} active={activePos} />
       {tapped.length >= 2 && (
         <div class="ident" role="region" aria-label="Chord identifier">
           {ident.length ? (

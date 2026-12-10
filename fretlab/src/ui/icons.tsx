@@ -1,10 +1,10 @@
 
-/** Custom icons: 24px grid, 1.5px stroke, square caps, mitred joins. No icon fonts. */
+/** Custom icons: 24px grid, 1.75px stroke, round caps and joins. No icon fonts. */
 const P: Record<string, string> = {
-  today: 'M5 3H15L19 7V21H5Z M15 3V7H19 M9 15H15 M9 12H11',
-  lab: 'M4 5H20V9H4Z M4 11H20V15H4Z M4 17H14V21H4Z',
+  today: 'M4 6H20 M4 12H13 M4 18H9 M15 17A3 3 0 1 0 21 17A3 3 0 1 0 15 17 M21 17V10',
+  lab: 'M6 5H18A2 2 0 0 1 18 9H6A2 2 0 0 1 6 5Z M6 11H18A2 2 0 0 1 18 15H6A2 2 0 0 1 6 11Z M6 17H13A2 2 0 0 1 13 21H6A2 2 0 0 1 6 17Z',
   neck: 'M7 3V21 M12 3V21 M17 3V21 M4 8H20 M4 13H20 M4 18H20',
-  ear: 'M12 3V12 M7 3V9C7 12 9 14 12 14C15 14 17 12 17 9V3 M12 14V21',
+  ear: 'M8 10A4 4 0 1 1 16 10C16 13 13 13.5 13 16A2.5 2.5 0 0 1 8 16 M5.5 10A6.5 6.5 0 0 1 18.5 10',
   play: 'M7 4L19 12L7 20Z',
   stop: 'M6 6H18V18H6Z',
   loop: 'M4 9H17L14 5 M20 15H7L10 19 M17 9V13 M7 15V11',
@@ -27,7 +27,7 @@ export type IconName = keyof typeof P;
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+      stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d={P[name]} />
     </svg>
   );

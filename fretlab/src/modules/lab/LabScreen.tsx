@@ -1,3 +1,4 @@
+import { noteColor } from '../../ui/palette';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Header } from '../../app/Header';
 import { toast } from '../../app/Toast';
@@ -100,8 +101,8 @@ export function LabScreen() {
       () => { if (d.alt) { haptic(); setAlt({ ...alt, [i]: !alt[i] }); setLastTile(''); play(!alt[i] ? d.alt! : d.chord); } },
     );
     return (
-      <button class="dtile" {...lp} aria-label={`${numeral(k, c).roman} ${a.label}`} style={`border-top-color:${FN_INK[a.fn]}`} data-sel={lastTile === id}>
-        <span class="bar" style={`background:${FN_INK[a.fn]}`} />
+      <button class="dtile" {...lp} aria-label={`${numeral(k, c).roman} ${a.label}`} style={`background:${noteColor(pc(c.root))}`} data-sel={lastTile === id}>
+        <span class="bar" />
         <Numeral n={numeral(k, c)} delta={s.delta} />
         <span class="cn"><ChordName chord={c} delta={s.delta} /></span>
         <span class="tg">{a.fn}{d.alt ? (useAlt ? ' alt' : ' ·') : ''}</span>
@@ -185,7 +186,7 @@ export function LabScreen() {
 
         <p class="caption" style="margin:var(--s4) 0 var(--s2)">Progression</p>
         <div class="timeline" ref={strip} id="timeline">
-          {slots.length === 0 && <p class="hint" style="margin:var(--s3) 0">Empty. Tap two chords above, or load a preset from the menu.</p>}
+          {slots.length === 0 && <p class="hint" style="margin:var(--s3) 0">A blank page. Tap two chords above, or load a song from the menu, and hear where they take you.</p>}
           {slots.map((sl, i) => {
             const a = analyses[i];
             const out = a.status === 'outside';
@@ -193,7 +194,7 @@ export function LabScreen() {
             const ink = out ? FN_INK.X : FN_INK[a.status === 'borrowed' ? 'B' : a.fn];
             return (
               <button key={i} data-slot={i} class={`slot ${sel === i ? 'sel' : ''} ${dragFrom === i ? 'lift' : ''} ${idxOver === i && dragFrom !== i ? 'target' : ''}`}
-                style={`width:${Math.max(64, 22 * sl.beats)}px`} aria-label={`${display(sl.chord.root)} ${sl.chord.quality}, ${sl.beats} beats`}
+                style={`width:${Math.max(64, 22 * sl.beats)}px;--sc:${noteColor(pc(sl.chord.root))}`} aria-label={`${display(sl.chord.root)} ${sl.chord.quality}, ${sl.beats} beats`}
                 onPointerDown={onDown(i)} onPointerMove={onMove} onPointerUp={onUp(i)} onPointerCancel={() => { drag.current = null; setDragFrom(-1); }} onContextMenu={(e) => e.preventDefault()}>
                 <span class={`bar ${out ? 'hatch' : ''}`} style={outline ? `background:none;border:1.5px solid ${ink}` : out ? '' : `background:${ink}`} />
                 {playhead === i && running && <span class="playhead" />}

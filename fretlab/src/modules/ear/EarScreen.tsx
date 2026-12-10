@@ -1,5 +1,6 @@
 import { Header } from '../../app/Header';
 import { Icon } from '../../ui/icons';
+import { noteColor, ON_NOTE } from '../../ui/palette';
 import { model } from '../../learn/model';
 import { type EarModule, earModule } from './route';
 import { BassScreen } from './functional/BassScreen';
@@ -16,6 +17,8 @@ const MODULES: { id: EarModule; title: string; blurb: string; skill: 'degrees' |
   { id: 'sing', title: 'Sing', blurb: 'Sing a degree, a chord tone or a bass note and see how close you land.', skill: 'sing' },
 ];
 
+const MOTIF: Record<EarModule, string> = { degrees: '1·5', bass: '♩', progressions: 'I–V', qualities: '7', sing: '♪' } as Record<EarModule, string>;
+
 export function EarScreen() {
   const back = () => (earModule.value = null);
   switch (earModule.value) {
@@ -29,14 +32,16 @@ export function EarScreen() {
     <>
       <Header title="Ear" />
       <main class="screen">
-        <ul class="list">
-          {MODULES.map((m) => {
+        <p class="hint" style="margin:0 0 var(--s4)">Five ways to train what you hear. Pick one and let it ring.</p>
+        <ul class="earcards">
+          {MODULES.map((m, i) => {
             const mastery = Math.round(model.masteryOf(m.skill) * 100);
             return (
               <li key={m.id}>
-                <button class="tile" style="width:100%" id={`ear-${m.id}`} onClick={() => (earModule.value = m.id)}>
-                  <span style="flex:1"><strong style="font-family:var(--font-serif);font-size:18px">{m.title}</strong><span class="hint" style="margin:0;display:block">{m.blurb}</span></span>
-                  <span class="mono hint" style="margin:0">{model.practised(m.skill) ? `${mastery}%` : '–'}</span>
+                <button class="earcard" id={`ear-${m.id}`} onClick={() => (earModule.value = m.id)}>
+                  <span class="badge" style={`background:${noteColor((i * 7 + 3) % 12)};color:${ON_NOTE}`}>{MOTIF[m.id]}</span>
+                  <span class="t"><b>{m.title}</b><em>{m.blurb}</em></span>
+                  <span class="pc">{model.practised(m.skill) ? `${mastery}%` : 'New'}</span>
                   <Icon name="chevron" size={18} />
                 </button>
               </li>

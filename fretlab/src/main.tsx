@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { initStore } from './store/persist';
 import { applyTheme } from './state/settings';
 import { initHaptics } from './ui/haptics';
+import { fitViewport } from './ui/viewport';
 import './styles/base.css';
 import { App } from './app/App';
 import { bootAudio } from './audio/heal';
@@ -10,6 +11,7 @@ import { flush, getStore } from './store/persist';
 import { model } from './learn/model';
 import { loadProgress, tick, wireSession } from './state/session';
 
+fitViewport();
 bootAudio({
   onSick: () => toast('Sound paused by iOS — tap anywhere', 6000),
 });

@@ -95,7 +95,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
       {!standalone && <p class="hint">On iPhone, tap Share, then Add to Home Screen. Opened from the Home Screen it keeps its data longer and works offline.</p>}
 
       <div class="caption" style="margin-top:var(--s4)">About</div>
-      <p class="hint">Piano samples: Salamander Grand Piano by Alexander Holm, licensed CC BY 3.0. General MIDI guitar and keys: FluidR3 GM by Frank Wen, served through midi-js-soundfonts, licensed CC BY 3.0. Fonts: Source Serif 4 and IBM Plex Mono, SIL Open Font License.</p>
+      <p class="hint">Piano samples: Salamander Grand Piano by Alexander Holm, licensed CC BY 3.0. General MIDI guitar and keys: FluidR3 GM by Frank Wen, served through midi-js-soundfonts, licensed CC BY 3.0. Font: Bricolage Grotesque, SIL Open Font License.</p>
     </Sheet>
   );
 }

@@ -8,8 +8,12 @@ import { TodayScreen } from '../modules/today/TodayScreen';
 import { FirstRun } from '../modules/today/FirstRun';
 import { SessionBar } from './SessionBar';
 import { NeckScreen } from '../modules/neck/NeckScreen';
+import { useEffect } from 'preact/hooks';
+import { attachCanvas, trackTaps } from '../ui/bloom';
+import { startKeyTint } from '../ui/palette';
 
 export function App() {
+  useEffect(() => { trackTaps(); return startKeyTint(); }, []);
   if (location.hash === '#debug') return <Debug />;
   return (
     <div class="shell">
@@ -18,6 +22,7 @@ export function App() {
       <TabBar />
       <FirstRun />
       <Toast />
+      <canvas ref={attachCanvas} class="bloom" aria-hidden="true" />
     </div>
   );
 }

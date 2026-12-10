@@ -16,7 +16,7 @@ export interface NeckGeom {
   fretAt(y: number): number;           // inverse for hit testing (−1 above the open zone)
 }
 
-export function geometry(width: number, viewportH: number, leftHanded = false): NeckGeom {
+export function geometry(width: number, viewportH: number, leftHanded = false, minRow = MIN_ROW): NeckGeom {
   const gutter = 28;
   const side = 12;
   const colW = (width - gutter - side) / 6;
@@ -25,7 +25,7 @@ export function geometry(width: number, viewportH: number, leftHanded = false): 
   if (leftHanded) stringX.reverse();
   // true proportions, but never a row under 44pt: size to the smallest row (fret 15)
   const minRowFraction = (d(15) - d(14)) / d(15);
-  const span = Math.max(viewportH - OPEN_ZONE - 16, MIN_ROW / minRowFraction);
+  const span = Math.max(viewportH - OPEN_ZONE - 16, minRow / minRowFraction);
   const wireY = Array.from({ length: MAX_FRET + 1 }, (_, n) => OPEN_ZONE + (d(n) / d(15)) * span);
   const noteY = (f: number) => (f === 0 ? OPEN_ZONE - 16 : (wireY[f - 1] + wireY[f]) / 2);
   return {

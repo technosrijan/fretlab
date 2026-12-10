@@ -66,3 +66,18 @@
 - `npm run shots` is a CommonJS script because it relies on a globally installed Playwright. Output goes to `shots/` (git-ignored).
 - Deferred: replay-ring waveform in Qualities, circle-of-fifths key picker, a global audio bar. The existing key picker and per-screen controls cover the same needs.
 - Separate repository and Vercel deploy were not done: this session can only push to `technosrijan/chordlab`, so the app lives in `fretlab/`.
+
+## M10 Redesign: sound you can see
+
+- Every pitch class has its own hue on the circle of fifths (C gold, G amber … F♯ blue … F green), all at one OKLCH lightness and chroma per theme. `--h` follows the current key's tonic and tints the app; Neck follows its own key, other tabs follow Lab's.
+- Fonts: Bricolage Grotesque (display, chord names) and the system font. Source Serif 4 and IBM Plex Mono removed.
+- design-lint now allows gradients, glow, blur and shadows (light comes from sound); text-shadow, emoji and exclamation marks are still banned.
+- The engine reports each scheduled note (`audio.onNote`) so one full-screen canvas can bloom it in its colour: at the tap point for taps, spread by pitch for playback. This is the only audio change.
+- Fretboard zoom 60–240 %, remembered (kv `neckZoom`). Pinch, ctrl+wheel or the − / % / + control. Zooming in keeps all six strings on screen and stretches frets and dots; zooming out shrinks the whole board. Fret rows can drop below 44 pt when zoomed out, by the user's choice.
+- Preact dropped numeric width/height from a style object on re-render, so Neck's root and canvas styles are strings.
+- iOS standalone launched with a translucent status bar reports the window about one status bar (≈59 pt) short. In standalone portrait the app is sized from `screen` when the shortfall is ≤ 80 pt (`--app-h`, `--app-gap`); bottom-anchored fixed elements extend by `--app-gap`. Not yet confirmed on a device.
+- Launch images for eleven iPhone sizes (`public/splash`), excluded from the precache because iOS reads them once at Add to Home Screen.
+
+## Repository layout
+
+- 2026-12-10 · FretLab moved from `fretlab/` to the repository root on `main`. The old ChordLab app lives on `legacy/chordlab-v3`, and GitHub Pages serves it from there at the same URL. Vercel builds `main` from the root.

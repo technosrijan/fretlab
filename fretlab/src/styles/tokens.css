@@ -1,34 +1,51 @@
+/* "Sound you can see". Every pitch class has its own hue, laid out on the circle of fifths, all at the same
+   lightness and chroma so no note shouts. --h is the hue of the current key's tonic and tints the whole app. */
 :root {
   color-scheme: dark light;
-  --ground:#121010; --surface:#1A1716; --raised:#231F1D; --rule:#2F2A27;
-  --ink:#ECE5D8; --ink-2:#B4AA9A; --ink-3:#7D7468;
-  --nickel:#9EA19D; --wood:#1E1917; --signal:#E8552B; --on-signal:#121010;
-  --bone:#ECE5D8; --cobalt:#7092DA; --vermilion:#E8552B; --ochre:#D6A53A;
-  --teal:#46A9B6; --plum:#A884C9; --moss:#8DB36B; --crimson:#D7374A;
-  --font-ui:-apple-system, system-ui, 'SF Pro Text', sans-serif;
-  --font-serif:'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
-  --font-mono:'IBM Plex Mono', ui-monospace, Menlo, monospace;
-  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
-  --margin:20px; --r-chip:2px; --r-tile:6px; --r-sheet:14px;
-  --hair:1px;
-  --ease:cubic-bezier(.2,.8,.2,1); --t-press:90ms; --t-state:180ms; --t-screen:280ms;
-  --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
-  --safe-l:env(safe-area-inset-left); --safe-r:env(safe-area-inset-right);
+  --h: 85;
+  --nl: .80; --nc: .15;
+  --ground: oklch(.16 .035 285); --ground-2: oklch(.20 .04 285);
+  --surface: oklch(.24 .04 285 / .72); --raised: oklch(.30 .045 285 / .88); --rule: oklch(.95 .02 285 / .11);
+  --ink: oklch(.96 .012 90); --ink-2: oklch(.76 .025 285); --ink-3: oklch(.62 .03 285);
+  --accent: oklch(.82 .15 var(--h)); --signal: var(--accent); --on-signal: oklch(.2 .04 var(--h));
+  --glow: oklch(.42 .13 var(--h) / .55);
+  --nickel: oklch(.86 .03 85); --wood: oklch(.25 .045 55); --wood-2: oklch(.20 .04 50); --bone: oklch(.93 .02 90);
+  --cobalt: oklch(.76 .13 255); --vermilion: oklch(.76 .16 35); --ochre: oklch(.82 .14 85);
+  --teal: oklch(.78 .11 195); --plum: oklch(.76 .13 315); --moss: oklch(.80 .15 145); --crimson: oklch(.72 .19 18);
+  --font-ui: -apple-system, system-ui, 'SF Pro Text', sans-serif;
+  --font-serif: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', -apple-system, system-ui, sans-serif;
+  --font-mono: -apple-system, system-ui, 'SF Pro Text', sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --margin: 20px; --r-chip: 999px; --r-tile: 20px; --r-sheet: 28px; --r-pill: 999px;
+  --hair: 1px;
+  --ease: cubic-bezier(.2,.8,.2,1); --spring: cubic-bezier(.34,1.56,.64,1);
+  --t-press: 120ms; --t-state: 220ms; --t-screen: 320ms;
+  --safe-t: env(safe-area-inset-top); --safe-b: env(safe-area-inset-bottom);
+  --safe-l: env(safe-area-inset-left); --safe-r: env(safe-area-inset-right);
 }
-@media (min-resolution: 2dppx) { :root { --hair:0.5px; } }
+@media (min-resolution: 2dppx) { :root { --hair: 0.5px; } }
+
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='ebony']) {
-    --ground:#F3EEE4; --surface:#FBF8F2; --raised:#FFFFFF; --rule:#DDD4C6;
-    --ink:#1C1917; --ink-2:#5A524A; --ink-3:#8E857A;
-    --nickel:#A3A6A2; --wood:#E9DFCC; --signal:#C2401A; --on-signal:#FFFFFF;
-    --bone:#1C1917; --cobalt:#2F55B0; --vermilion:#C2401A; --ochre:#A87814;
-    --teal:#1F7F8C; --plum:#7B4FA8; --moss:#4E7E2E; --crimson:#B3233A;
+    --nl: .66; --nc: .16;
+    --ground: oklch(.975 .016 85); --ground-2: oklch(.94 .025 85);
+    --surface: oklch(1 0 0 / .78); --raised: oklch(1 0 0 / .96); --rule: oklch(.3 .04 285 / .11);
+    --ink: oklch(.23 .035 285); --ink-2: oklch(.42 .03 285); --ink-3: oklch(.52 .025 285);
+    --accent: oklch(.62 .17 var(--h)); --on-signal: oklch(.99 .01 var(--h));
+    --glow: oklch(.88 .09 var(--h) / .7);
+    --nickel: oklch(.86 .03 85); --wood: oklch(.80 .06 70); --wood-2: oklch(.72 .07 60); --bone: oklch(.98 .01 90);
+    --cobalt: oklch(.5 .17 258); --vermilion: oklch(.58 .19 35); --ochre: oklch(.62 .14 80);
+    --teal: oklch(.55 .11 200); --plum: oklch(.5 .16 315); --moss: oklch(.5 .13 145); --crimson: oklch(.52 .2 20);
   }
 }
 :root[data-theme='maple'] {
-  --ground:#F3EEE4; --surface:#FBF8F2; --raised:#FFFFFF; --rule:#DDD4C6;
-  --ink:#1C1917; --ink-2:#5A524A; --ink-3:#8E857A;
-  --nickel:#A3A6A2; --wood:#E9DFCC; --signal:#C2401A; --on-signal:#FFFFFF;
-  --bone:#1C1917; --cobalt:#2F55B0; --vermilion:#C2401A; --ochre:#A87814;
-  --teal:#1F7F8C; --plum:#7B4FA8; --moss:#4E7E2E; --crimson:#B3233A;
+  --nl: .66; --nc: .16;
+  --ground: oklch(.975 .016 85); --ground-2: oklch(.94 .025 85);
+  --surface: oklch(1 0 0 / .78); --raised: oklch(1 0 0 / .96); --rule: oklch(.3 .04 285 / .11);
+  --ink: oklch(.23 .035 285); --ink-2: oklch(.42 .03 285); --ink-3: oklch(.52 .025 285);
+  --accent: oklch(.62 .17 var(--h)); --on-signal: oklch(.99 .01 var(--h));
+  --glow: oklch(.88 .09 var(--h) / .7);
+  --nickel: oklch(.86 .03 85); --wood: oklch(.80 .06 70); --wood-2: oklch(.72 .07 60); --bone: oklch(.98 .01 90);
+  --cobalt: oklch(.5 .17 258); --vermilion: oklch(.58 .19 35); --ochre: oklch(.62 .14 80);
+  --teal: oklch(.55 .11 200); --plum: oklch(.5 .16 315); --moss: oklch(.5 .13 145); --crimson: oklch(.52 .2 20);
 }

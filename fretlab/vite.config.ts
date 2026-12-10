@@ -11,6 +11,7 @@ export default defineConfig({
       includeAssets: ['icons/*.png', 'samples/**/*.mp3'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,webmanifest}'],
+        globIgnores: ['**/splash/**'],   // iOS reads launch images once, at Add to Home Screen
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
@@ -20,7 +21,7 @@ export default defineConfig({
         short_name: 'FretLab',
         description: 'Ear, fretboard and harmony trainer for guitarists',
         start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait',
-        background_color: '#121010', theme_color: '#121010',
+        background_color: '#15111f', theme_color: '#15111f',
         categories: ['music', 'education'],
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
