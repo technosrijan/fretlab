@@ -12,13 +12,14 @@ export interface Settings {
   droneTone: 'tanpura' | 'pad';
   droneDb: number;
   haptics: boolean;
+  earDrone: boolean;            // drone beneath the key-establishing cadence in Ear modules
   sessionMinutes: 10 | 15 | 25 | 40;
   autoAdvance: boolean;
   newKeyEveryQuestion: boolean;
 }
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system', delta: false, leftHanded: false, tone: 'guitar', qualitiesTone: 'piano', vol: 0.8,
-  droneTone: 'tanpura', droneDb: -12, haptics: true, sessionMinutes: 25, autoAdvance: true, newKeyEveryQuestion: false,
+  droneTone: 'tanpura', droneDb: -12, haptics: true, earDrone: false, sessionMinutes: 25, autoAdvance: true, newKeyEveryQuestion: false,
 };
 let _settings: ReturnType<typeof persisted<Settings>> | null = null;
 /** Created lazily so initStore() has loaded kv first. */

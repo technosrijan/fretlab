@@ -1,30 +1,44 @@
-import { signal } from '@preact/signals';
 import { Header } from '../../app/Header';
 import { Icon } from '../../ui/icons';
+import { model } from '../../learn/model';
+import { type EarModule, earModule } from './route';
+import { BassScreen } from './functional/BassScreen';
+import { DegreesScreen } from './functional/DegreesScreen';
+import { ProgressionsScreen } from './functional/ProgressionsScreen';
 import { QualitiesScreen } from './qualities/QualitiesScreen';
 
-export type EarModule = 'qualities';
-export const earModule = signal<EarModule | null>(null);
-
-const MODULES: { id: EarModule; title: string; blurb: string }[] = [
-  { id: 'qualities', title: 'Qualities', blurb: 'Hear the colour of a chord: maj7, min7, sus, diminished, 9ths and 13ths.' },
+const MODULES: { id: EarModule; title: string; blurb: string; skill: 'degrees' | 'bass' | 'progressions' | 'qualities' }[] = [
+  { id: 'degrees', title: 'Degrees', blurb: 'Name a note by its pull toward home, in any key.', skill: 'degrees' },
+  { id: 'bass', title: 'Bass', blurb: 'Follow the root movement under a progression.', skill: 'bass' },
+  { id: 'progressions', title: 'Progressions', blurb: 'Name every chord as a numeral.', skill: 'progressions' },
+  { id: 'qualities', title: 'Qualities', blurb: 'Hear the colour of a chord: maj7, min7, sus, diminished, 9ths and 13ths.', skill: 'qualities' },
 ];
 
 export function EarScreen() {
-  if (earModule.value === 'qualities') return <QualitiesScreen onBack={() => (earModule.value = null)} />;
+  const back = () => (earModule.value = null);
+  switch (earModule.value) {
+    case 'degrees': return <DegreesScreen onBack={back} />;
+    case 'bass': return <BassScreen onBack={back} />;
+    case 'progressions': return <ProgressionsScreen onBack={back} />;
+    case 'qualities': return <QualitiesScreen onBack={back} />;
+  }
   return (
     <>
       <Header title="Ear" />
       <main class="screen">
         <ul class="list">
-          {MODULES.map((m) => (
-            <li key={m.id}>
-              <button class="tile" style="width:100%" id={`ear-${m.id}`} onClick={() => (earModule.value = m.id)}>
-                <span style="flex:1"><strong style="font-family:var(--font-serif);font-size:18px">{m.title}</strong><span class="hint" style="margin:0;display:block">{m.blurb}</span></span>
-                <Icon name="chevron" size={18} />
-              </button>
-            </li>
-          ))}
+          {MODULES.map((m) => {
+            const mastery = Math.round(model.masteryOf(m.skill) * 100);
+            return (
+              <li key={m.id}>
+                <button class="tile" style="width:100%" id={`ear-${m.id}`} onClick={() => (earModule.value = m.id)}>
+                  <span style="flex:1"><strong style="font-family:var(--font-serif);font-size:18px">{m.title}</strong><span class="hint" style="margin:0;display:block">{m.blurb}</span></span>
+                  <span class="mono hint" style="margin:0">{mastery}%</span>
+                  <Icon name="chevron" size={18} />
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </main>
     </>

@@ -29,3 +29,12 @@
 - Qualities settings (zen, auto-advance, arpeggio, guitar voicings) live in the `qualities` kv record; haptics and volume are the shared global settings.
 - "Show on neck" passes the chord through `neckAdhoc`, which Neck's chord select offers as its own entry; it does not overwrite the Lab progression.
 - Timer pause conditions: sheet open, page hidden, audio sick. Closing the settings sheet restarts a timer that Zen had stopped.
+
+## M6 Ear: Degrees, Bass, Progressions
+- One generic `FunctionalEar` shell runs all three modules (key-establishing cadence, 10-question rounds, 8/10 unlock, Replay / Cadence / Slower / Bass only / Loop). Each module supplies a `Spec` (generator, playback, answer component).
+- The cadence uses triad voicings: shells need a 7th, and I, IV and the closing I are triads. Bass and Progressions playback use shells with the triad/CAGED fallback from M4.
+- Bass level 6 "V/7" is a V7 with its flat seventh in the bass (G7/F in C, answer 4); "IV/3" is F/A (answer 6). Slash-bass notes are added as a low note below the voicing, since guitar voicings carry no bass override.
+- Chord playback in these modules goes through a small `SeqPlayer` (looping, lookahead-scheduled, with a tick queue for the playhead) instead of the Lab transport, because slash chords need an extra low note the `Voicing` type cannot hold.
+- Degrees: `walkHome` takes the shorter way home for diatonic degrees (so 5 resolves 5→6→7→1; ties go down) and steps chromatic degrees to the neighbour named in the degree descriptions (♭2→1, ♭3→2, ♯4→5, ♭6→5, ♭7→6) first. Registers are clamped to MIDI 40–88.
+- After a correct Bass or Progressions answer the progression plays once with the playhead, then auto-advances 1.2 s later (if enabled); the spec's loop-until-next on results is available through the Loop toggle only before answering.
+- New setting `earDrone` (off): drone under the cadence.
