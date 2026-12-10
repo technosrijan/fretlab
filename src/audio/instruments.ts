@@ -19,8 +19,8 @@ export interface Tone {
   decayTau: number;
 }
 export const TONES: Record<ToneId, Tone> = {
-  piano:  { name: 'Piano',  kind: 'sample', dir: '/samples/piano/',  notes: PIANO_NOTES,  strum: 0.012, arp: 0.15, rel: 0.3,  wet: 0.13, len: 2.8, gain: 1.0, decayTau: 1.6 },
-  guitar: { name: 'Guitar', kind: 'sample', dir: '/samples/guitar/', notes: GUITAR_NOTES, strum: 0.032, arp: 0.14, rel: 0.22, wet: 0.11, len: 2.8, gain: 0.6, decayTau: 1.1 },
+  piano:  { name: 'Piano',  kind: 'sample', dir: `${import.meta.env.BASE_URL}samples/piano/`,  notes: PIANO_NOTES,  strum: 0.012, arp: 0.15, rel: 0.3,  wet: 0.13, len: 2.8, gain: 1.0, decayTau: 1.6 },
+  guitar: { name: 'Guitar', kind: 'sample', dir: `${import.meta.env.BASE_URL}samples/guitar/`, notes: GUITAR_NOTES, strum: 0.032, arp: 0.14, rel: 0.22, wet: 0.11, len: 2.8, gain: 0.6, decayTau: 1.1 },
   pad:    { name: 'Pad',    kind: 'pad',    strum: 0.008, arp: 0.19, wet: 0.3,  len: 2.9, decayTau: Infinity },
   keys:   { name: 'Keys',   kind: 'ep',     strum: 0.015, arp: 0.15, wet: 0.17, len: 2.3, decayTau: 0.9 },
 };

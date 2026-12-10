@@ -1,1 +1,5 @@
+node_modules
+dist
+dev-dist
+shots
 .DS_Store

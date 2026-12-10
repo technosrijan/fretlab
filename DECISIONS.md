@@ -80,4 +80,7 @@
 
 ## Repository layout
 
-- 2026-12-10 · FretLab moved from `fretlab/` to the repository root on `main`. The old ChordLab app lives on `legacy/chordlab-v3`, and GitHub Pages serves it from there at the same URL. Vercel builds `main` from the root.
+- 2026-12-10 · Repository renamed `chordlab` → `fretlab`. FretLab moved from `fretlab/` to the root of `main`; the old ChordLab app lives unchanged on `legacy/chordlab-v3`.
+- 2026-12-10 · Hosting is GitHub Pages only (Vercel project removed). One Pages site per repo, so a workflow builds FretLab with base `/fretlab/` and copies ChordLab into `/legacy/`. FretLab's service worker skips `/legacy/` navigations; ChordLab registers its own worker with the narrower `/fretlab/legacy/` scope.
+- 2026-12-10 · Pages cannot set headers, so `vercel.json`'s no-cache rule for `sw.js` is gone. Browsers fetch service-worker updates past the HTTP cache by default, and Pages caches for 10 minutes at most.
+- The old Pages URL `technosrijan.github.io/chordlab/` stops working after the rename: GitHub redirects repository URLs, not Pages sites.

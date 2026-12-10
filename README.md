@@ -2,6 +2,13 @@
 
 Offline iPhone PWA for ear, fretboard and harmony training. Build spec: the "FretLab — Build Spec" doc.
 
+Live at **https://technosrijan.github.io/fretlab/**. Open it in Safari on the iPhone, Share, Add to Home Screen.
+The original ChordLab ear trainer is kept on the `legacy/chordlab-v3` branch and served unchanged at
+https://technosrijan.github.io/fretlab/legacy/.
+
+Every push to `main` runs `.github/workflows/pages.yml`: tests, build (base path `/fretlab/`), copy ChordLab into
+`dist/legacy/`, deploy to GitHub Pages.
+
 ```
 npm install
 npm test          # design lint + vitest
@@ -18,7 +25,7 @@ Status: all milestones M0 to M9 are built. Today (session planner, progress, set
 
 ## Device checklist (cannot be verified in a headless browser)
 
-1. Deploy `dist/` over HTTPS (Vercel or similar), open in Safari on the iPhone, Share, Add to Home Screen.
+1. Open https://technosrijan.github.io/fretlab/ in Safari on the iPhone, Share, Add to Home Screen.
 2. Open once online, wait for sounds, then switch to airplane mode and relaunch: every tab should still play.
 3. Silent switch on and off, lock and unlock, a phone call or Control Center interruption: sound should resume after a tap.
 4. Drone and tanpura level by ear, headphones and speaker.
