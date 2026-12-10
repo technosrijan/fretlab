@@ -122,9 +122,10 @@ export function Neck(p: NeckProps) {
         <button key={`${s}:${f}`} aria-label={aria(s, f)} onClick={() => p.onTap!(s, f)}
           style={{
             position: 'absolute', background: 'transparent', border: 0, padding: 0,
-            left: g.stringX[s] - (g.stringX[1] - g.stringX[0]) / 2,
-            width: Math.abs(g.stringX[1] - g.stringX[0]),
-            top: f === 0 ? 0 : g.wireY[f - 1], height: f === 0 ? g.wireY[0] : g.rowH(f),
+            // Preact 11 no longer adds "px" to numbers, so every length needs its unit
+            left: `${g.stringX[s] - Math.abs(g.stringX[1] - g.stringX[0]) / 2}px`,
+            width: `${Math.abs(g.stringX[1] - g.stringX[0])}px`,
+            top: `${f === 0 ? 0 : g.wireY[f - 1]}px`, height: `${f === 0 ? g.wireY[0] : g.rowH(f)}px`,
           }} />
       )))}
     </div>
