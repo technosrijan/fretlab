@@ -13,7 +13,8 @@ export const chord = (root: Note, quality: string, bass?: Note): Chord => ({ roo
 export function chordTones(c: Chord): Note[] {
   return qualityOf(c.quality).intervals.map((iv) => transpose(c.root, iv));
 }
-export const chordPcs = (c: Chord): number[] => chordTones(c).map(pc);
+/** Pitch classes straight from semitones, so it works even when a root cannot be spelled. */
+export const chordPcs = (c: Chord): number[] => qualityOf(c.quality).intervals.map((iv) => (pc(c.root) + iv.semis) % 12);
 
 /** Display name with unicode accidentals: F♯m7♭5, C/E. */
 export function chordName(c: Chord): string {
