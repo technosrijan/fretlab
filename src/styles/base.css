@@ -44,10 +44,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .pilot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); opacity: 0; transition: opacity 200ms var(--ease); box-shadow: 0 0 12px var(--accent); }
 .pilot[data-on='true'] { opacity: 1; animation: breathe 2.4s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: scale(1.5); opacity: .6; } }
-.scrim { position: fixed; inset: 0; bottom: calc(-1 * var(--app-gap, 0px)); background: oklch(.1 .03 285 / .55); animation: fade var(--t-state) var(--ease); }
+.scrim { position: fixed; inset: 0; z-index: 40; bottom: calc(-1 * var(--app-gap, 0px)); background: oklch(.1 .03 285 / .55); animation: fade var(--t-state) var(--ease); }
 @keyframes fade { from { opacity: 0; } }
 .sheet {
-  position: fixed; left: 0; right: 0; bottom: calc(-1 * var(--app-gap, 0px)); max-height: calc(var(--app-h, 100vh) * .88); overflow-y: auto; overscroll-behavior: contain;
+  position: fixed; z-index: 41; left: 0; right: 0; bottom: calc(-1 * var(--app-gap, 0px)); max-height: calc(var(--app-h, 100vh) * .88); overflow-y: auto; overscroll-behavior: contain;
   background: var(--raised); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
   border-top: var(--hair) solid var(--rule);
   backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
@@ -57,7 +57,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .toast {
-  position: fixed; left: var(--margin); right: var(--margin); bottom: calc(96px + var(--safe-b) - var(--app-gap, 0px));
+  position: fixed; z-index: 45; left: var(--margin); right: var(--margin); bottom: calc(96px + var(--safe-b) - var(--app-gap, 0px));
   background: var(--raised); border: var(--hair) solid var(--rule); border-radius: var(--r-tile);
   padding: var(--s3) var(--s4); font-size: 14px; line-height: 19px; box-shadow: 0 14px 34px -10px oklch(0 0 0 / .5);
   animation: up var(--t-screen) var(--spring);
@@ -101,7 +101,7 @@ input, select { font: inherit; color: var(--ink); background: var(--surface); bo
 .progress i { height: 8px; border-radius: 4px; background: var(--rule); transition: background var(--t-state); }
 .progress i.ok { background: var(--moss); } .progress i.bad { background: var(--crimson); } .progress i.now { background: var(--accent); }
 .prompt { font: 700 22px/28px var(--font-serif); letter-spacing: -.01em; margin: var(--s3) 0; }
-.neckzone { position: relative; flex: 1; min-height: 200px; display: flex; flex-direction: column; }
+.neckzone { position: relative; flex: 1; min-height: 200px; margin-top: var(--s2); display: flex; flex-direction: column; }
 .neckwrap { overflow: auto; flex: 1; min-height: 0; position: relative; touch-action: pan-x pan-y; overscroll-behavior: contain; }
 .zoomctl { position: absolute; right: var(--s3); bottom: var(--s3); display: flex; align-items: center; padding: 3px; border-radius: var(--r-pill); background: var(--raised); border: var(--hair) solid var(--rule); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 26px -10px oklch(0 0 0 / .55); }
 .zoomctl button { min-width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-pill); color: var(--ink); transition: transform var(--t-press) var(--spring); }

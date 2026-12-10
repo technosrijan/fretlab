@@ -84,3 +84,13 @@
 - 2026-12-10 · Hosting is GitHub Pages only (Vercel project removed). One Pages site per repo, so a workflow builds FretLab with base `/fretlab/` and copies ChordLab into `/legacy/`. FretLab's service worker skips `/legacy/` navigations; ChordLab registers its own worker with the narrower `/fretlab/legacy/` scope.
 - 2026-12-10 · Pages cannot set headers, so `vercel.json`'s no-cache rule for `sw.js` is gone. Browsers fetch service-worker updates past the HTTP cache by default, and Pages caches for 10 minutes at most.
 - The old Pages URL `technosrijan.github.io/chordlab/` stops working after the rename: GitHub redirects repository URLs, not Pages sites.
+
+## 1.0.0 production pass (2026-12-10)
+
+- iOS stand-alone: an in-page launch screen (icon on the app background) paints before any script, so a cold start is never blank even if iOS skips the launch image. Launch images are opaque full-colour PNGs.
+- Guided tour (`src/app/Tour.tsx`): nine spotlight steps across the tabs, offered from the welcome sheet; Settings › Help › Take the tour replays it. kv `tourDone`.
+- One volume: every slider writes `settings.vol`, and one effect drives the engine. The slider is in loudness steps over 30 dB (0 mutes). Instrument trims (`TONES[].gain`) were measured with a phone-speaker weighting so guitar, piano, keys and pad chords match within about 1 dB; +9 dB make-up after the glue compressor and a limiter (−3 dB) after the volume.
+- Lab's working progression, key, tempo, pattern and voicing family persist (kv `labWork`); iOS often ends a Home Screen app in the background.
+- Sheets, scrim and toast sit above the floating tab bar. Neck has room above the nut for string names and open-string dots. Many simultaneous blooms share their brightness instead of adding up to white.
+- The audio debug page (`#debug`) is a lazy chunk, out of the main bundle.
+- CI uses the Node 24 releases of the GitHub Actions. Known: build-time dev dependencies report moderate advisories; nothing that ships to users does.

@@ -70,7 +70,7 @@ export function TodayScreen() {
           </div>
         )}
         <p class="hello">{hello()}</p>
-        <h2 class="big">{todayMin > 0 ? <>Still got<br />the groove.</> : <>Let's make<br />some music.</>}</h2>
+        <h2 class="big">{todayMin > 0 ? <>Still got{' '}<br />the groove.</> : <>Let's make{' '}<br />some music.</>}</h2>
         <p class="hint" id="today-line" style="margin:0 0 var(--s4)">
           {streakLine} {todayMin > 0 ? `${Math.max(1, Math.round(todayMin))} min today.` : ''}
         </p>

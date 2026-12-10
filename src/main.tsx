@@ -3,6 +3,7 @@ import { initStore } from './store/persist';
 import { effect } from '@preact/signals';
 import { applyTheme, settings } from './state/settings';
 import { audio } from './audio/engine';
+import { restoreLab } from './state/lab';
 import { initHaptics } from './ui/haptics';
 import { fitViewport } from './ui/viewport';
 import './styles/base.css';
@@ -21,6 +22,7 @@ void initStore().then(async () => {
   await model.load(getStore());
   await loadProgress();
   wireSession();
+  restoreLab();
   let t: number | undefined;
   model.onChange = () => { tick.value++; clearTimeout(t); t = window.setTimeout(() => { void model.save(getStore()); }, 1500); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { void model.save(getStore()); void flush(); } });

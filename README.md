@@ -6,7 +6,7 @@ Live at **https://technosrijan.github.io/fretlab/**. Open it in Safari on the iP
 The original ChordLab ear trainer is kept on the `legacy/chordlab-v3` branch and served unchanged at
 https://technosrijan.github.io/fretlab/legacy/.
 
-Every push to `main` runs `.github/workflows/pages.yml`: tests, build (base path `/fretlab/`), copy ChordLab into
+Version 1.0.0. Every push to `main` runs `.github/workflows/pages.yml`: tests, build (base path `/fretlab/`), copy ChordLab into
 `dist/legacy/`, deploy to GitHub Pages.
 
 ```

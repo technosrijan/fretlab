@@ -1,7 +1,6 @@
 import { TabBar } from './TabBar';
 import { Toast } from './Toast';
 import { tab } from './router';
-import { Debug } from '../modules/debug/Debug';
 import { LabScreen } from '../modules/lab/LabScreen';
 import { EarScreen } from '../modules/ear/EarScreen';
 import { TodayScreen } from '../modules/today/TodayScreen';
@@ -9,13 +8,17 @@ import { FirstRun } from '../modules/today/FirstRun';
 import { SessionBar } from './SessionBar';
 import { Tour } from './Tour';
 import { NeckScreen } from '../modules/neck/NeckScreen';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import type { ComponentType } from 'preact';
 import { attachCanvas, trackTaps } from '../ui/bloom';
 import { startKeyTint } from '../ui/palette';
 
 export function App() {
   useEffect(() => { trackTaps(); return startKeyTint(); }, []);
-  if (location.hash === '#debug') return <Debug />;
+  // the audio debug page is loaded only when asked for, so it stays out of the main bundle
+  const [Dbg, setDbg] = useState<ComponentType | null>(null);
+  useEffect(() => { if (location.hash === '#debug') void import('../modules/debug/Debug').then((m) => setDbg(() => m.Debug)); }, []);
+  if (location.hash === '#debug') return Dbg ? <Dbg /> : null;
   return (
     <div class="shell">
       {tab.value === 'neck' ? <NeckScreen /> : tab.value === 'lab' ? <LabScreen /> : tab.value === 'ear' ? <EarScreen /> : <TodayScreen />}

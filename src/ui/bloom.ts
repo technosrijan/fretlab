@@ -51,10 +51,13 @@ function frame(now: number) {
   const dark = !document.documentElement.matches('[data-theme="maple"]') &&
     (document.documentElement.matches('[data-theme="ebony"]') || !window.matchMedia('(prefers-color-scheme: light)').matches);
   x.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+  // additive light piles up when many notes sound at once (fast taps, strums): share out the brightness
+  const live = blooms.filter((b) => now - b.t0 < DUR * 0.6).length;
+  const share = Math.min(1, 2.2 / Math.sqrt(Math.max(1, live)));
   for (let i = blooms.length - 1; i >= 0; i--) {
     const b = blooms[i], k = (now - b.t0) / DUR;
     if (k >= 1) { blooms.splice(i, 1); continue; }
-    const e = 1 - Math.pow(1 - k, 3), a = 1 - k, r = 10 + e * (calm ? 40 : 150) * b.k;
+    const e = 1 - Math.pow(1 - k, 3), a = (1 - k) * share, r = 10 + e * (calm ? 40 : 150) * b.k;
     const g = x.createRadialGradient(b.x, b.y, 0, b.x, b.y, r);
     g.addColorStop(0, col(b.pc, 0.5 * a * b.k)); g.addColorStop(1, col(b.pc, 0));
     x.fillStyle = g; x.beginPath(); x.arc(b.x, b.y, r, 0, 7); x.fill();

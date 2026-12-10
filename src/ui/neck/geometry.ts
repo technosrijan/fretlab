@@ -4,7 +4,7 @@ import { MAX_FRET } from '../../guitar/tuning';
 export const d = (n: number) => 1 - Math.pow(2, -n / 12);
 export const MIN_ROW = 44;
 export const NUT = 6;
-export const OPEN_ZONE = 34;           // space above the nut for open-string markers
+export const OPEN_ZONE = 48;           // string names, then open-string markers, above the nut
 
 export interface NeckGeom {
   width: number; height: number;       // total drawing size including open zone
