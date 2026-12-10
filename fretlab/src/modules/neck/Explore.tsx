@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'preact/hooks';
 import { audio } from '../../audio/engine';
 import { settings } from '../../state/settings';
-import { labKey, labSlots } from '../../state/lab';
+import { labChords as labChordsSig, labKey, labSlots } from '../../state/lab';
 import { type Family, type Voicing, toMidi } from '../../guitar/fretboard';
 import { TUNING } from '../../guitar/tuning';
-import { voiceLead } from '../../guitar/voiceLeading';
+import { voicingsForSlots } from '../lab/playback';
 import { voicingsFor } from '../../guitar/voicings';
 import { analyzeChord } from '../../theory/analyze';
 import { type Chord, chordPcs, chordTones, diatonic } from '../../theory/chords';
@@ -33,8 +33,8 @@ export function Explore({ width, viewportH }: { width: number; viewportH: number
   const dia = useMemo(() => diatonic(k, 4), [k]);
 
   const sel = neckChord.value;
-  const labChords = labSlots.value;
-  const labVoicings = useMemo(() => (sel === 'lab' ? voiceLead(labChords, { family: neckVoicing.value === 'all' ? 'shell' : neckVoicing.value, startFret: 3 }) : []), [sel, labChords, neckVoicing.value]);
+  const labChords = labChordsSig.value;
+  const labVoicings = useMemo(() => (sel === 'lab' ? voicingsForSlots(labSlots.value, neckVoicing.value === 'all' ? 'shell' : neckVoicing.value) : []), [sel, labChords, neckVoicing.value]);
   const chord: Chord | null = sel === 'none' ? null : sel === 'lab' ? labChords[labStep.value] ?? null : dia[sel].chord;
   const fam = neckVoicing.value;
   const voicings: Voicing[] = chord && fam !== 'all' ? (sel === 'lab' ? [labVoicings[labStep.value]].filter(Boolean) as Voicing[] : voicingsFor(chord, fam)) : [];
@@ -124,7 +124,7 @@ export function Explore({ width, viewportH }: { width: number; viewportH: number
           <div class="row">
             <button class="btn small primary" onClick={strumTapped}>Strum it</button>
             <button class="btn small" onClick={() => (neckTapped.value = [])}>Clear</button>
-            {ident.length > 0 && <button class="btn small" onClick={() => { labKey.value = k; labSlots.value = [...labSlots.value, ident[0].chord]; haptic(); }}>Add to Lab</button>}
+            {ident.length > 0 && <button class="btn small" onClick={() => { labKey.value = k; labSlots.value = [...labSlots.value, { chord: ident[0].chord, beats: 4 }]; haptic(); }}>Add to Lab</button>}
           </div>
         </div>
       )}

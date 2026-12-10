@@ -15,3 +15,10 @@
 - 2026-12-10 · Engine teardown runs registered hooks (drone, transport, metronome stop themselves) · A rebuilt context orphans their nodes, and the spec says to stop them when the page is hidden.
 - 2026-12-10 · Drone pluck peak is 0.8 before the −12 dB bus gain · Measured in headless Chromium: drone RMS ≈ chord peak RMS at 1.6, so halved. Needs an ear check on a real iPhone.
 - 2026-12-10 · Count-in clicks always sound; `click` only controls the clicks during the progression · A silent count-in would be a bare gap.
+
+## M4 Lab
+- Key picker stays the 6-column grid used by Neck (not the SVG circle of fifths); the Keep numerals / Keep chords choice is added above it when the progression is non-empty. Circle can replace the grid later without touching callers.
+- Preset numerals use `*n` (n bars on one slot, beats = 4n) and `xn` (n repeated bars). The 12-bar blues expands to twelve 4-beat slots, within the 16-slot cap. Editor beats stepper is 1–8; longer slots only come from presets.
+- Shell voicings need a 7th. Plain triads in a shell-family progression fall back to triad, then CAGED, then drop-2 voicings, so Pop, Doo-wop and Canon play. Same helper feeds Neck's "Lab progression" chord.
+- Chord editor's "inversion" is the slash-bass field (any pitch class), which is how inversions are written in the chord model.
+- Keep numerals across a mode change (major to minor) re-derives each chord from its numeral in the new key; within a mode it respells the same pitch shift relative to the new key.
