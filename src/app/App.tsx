@@ -7,6 +7,7 @@ import { EarScreen } from '../modules/ear/EarScreen';
 import { TodayScreen } from '../modules/today/TodayScreen';
 import { FirstRun } from '../modules/today/FirstRun';
 import { SessionBar } from './SessionBar';
+import { Tour } from './Tour';
 import { NeckScreen } from '../modules/neck/NeckScreen';
 import { useEffect } from 'preact/hooks';
 import { attachCanvas, trackTaps } from '../ui/bloom';
@@ -21,6 +22,7 @@ export function App() {
       <SessionBar />
       <TabBar />
       <FirstRun />
+      <Tour />
       <Toast />
       <canvas ref={attachCanvas} class="bloom" aria-hidden="true" />
     </div>

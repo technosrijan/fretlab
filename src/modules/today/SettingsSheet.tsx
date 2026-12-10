@@ -7,6 +7,7 @@ import { TONE_IDS, type ToneId } from '../../audio/instruments';
 import { DEFAULT_SETTINGS, settings } from '../../state/settings';
 import { backupFilename, exportAll, importAll, summarize, validateBackup } from '../../store/backup';
 import { flush, getStore, storeInfo } from '../../store/persist';
+import { startTour } from '../../app/Tour';
 
 const TONE_LABEL: Record<ToneId, string> = { piano: 'Piano', guitar: 'Guitar', pad: 'Pad', keys: 'Keys' };
 
@@ -64,6 +65,9 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
       <Row label="Session length"><Segmented<'10' | '15' | '25' | '40'> label="Session length" value={String(s.sessionMinutes) as '25'} options={(['10', '15', '25', '40'] as const).map((m) => ({ id: m, label: m }))} onChange={(v) => set('sessionMinutes', Number(v) as 25)} /></Row>
       <Row label="Move on automatically" hint="After a correct answer."><Toggle label="Auto advance" on={s.autoAdvance} onChange={(v) => set('autoAdvance', v)} /></Row>
       <Row label="New key every question"><Toggle label="New key every question" on={s.newKeyEveryQuestion} onChange={(v) => set('newKeyEveryQuestion', v)} /></Row>
+
+      <div class="caption" style="margin-top:var(--s4)">Help</div>
+      <Row label="Guided tour" hint="A one-minute walk through every tab."><button class="btn small" id="take-tour" onClick={() => { onClose(); startTour(); }}>Take the tour</button></Row>
 
       <div class="caption" style="margin-top:var(--s4)">Your data</div>
       <div class="row">

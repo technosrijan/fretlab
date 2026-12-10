@@ -1,13 +1,16 @@
 import { Sheet } from '../../app/Sheet';
 import { audio } from '../../audio/engine';
 import { persisted } from '../../store/persist';
+import { startTour, tourDone } from '../../app/Tour';
 
 export const firstRunDone = () => persisted<boolean>('firstRun', false);
 
 export function FirstRun() {
   const f = firstRunDone();
   if (f.value) return null;
-  const close = () => (f.value = true);
+  const close = () => { f.value = true; };
+  // "Let's play" goes straight into the tour the first time; dismissing the sheet skips it.
+  const begin = () => { close(); if (!tourDone().value) startTour(); };
   // This tap is also the gesture iOS needs before it will play any sound.
   const hear = () => { audio.unlock(true); audio.play([48, 52, 55, 59, 62], 'arp', 'keys'); };
   return (
@@ -22,7 +25,8 @@ export function FirstRun() {
         <li><strong>Ear</strong> trains degrees, bass lines, progressions, qualities and singing.</li>
       </ul>
       <p class="hint">It works offline, and nothing leaves your phone. Turn the silent switch off and use headphones for the best sound. Add it to your Home Screen to use it anywhere.</p>
-      <div class="stack"><button class="btn" id="first-begin" onClick={close}>Let's play</button></div>
+      <div class="stack"><button class="btn" id="first-begin" onClick={begin}>Show me around</button>
+        <button class="btn" id="first-skip" onClick={() => { close(); tourDone().value = true; }}>Skip the tour</button></div>
     </Sheet>
   );
 }
