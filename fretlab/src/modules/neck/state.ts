@@ -17,3 +17,6 @@ let _levels: ReturnType<typeof persisted<Levels>> | null = null;
 export const levels = () => (_levels ??= persisted<Levels>('levels', {}));
 export const levelOf = (id: string) => levels().value[id] ?? { current: 1, unlocked: 1 };
 export function setLevel(id: string, v: { current: number; unlocked: number }) { levels().value = { ...levels().value, [id]: v }; }
+
+/** Set by the session runner to open a drill straight away. */
+export const neckLaunch = signal<{ drill: import('./drills').DrillId; level: number } | null>(null);

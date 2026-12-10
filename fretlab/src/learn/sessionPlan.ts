@@ -27,7 +27,8 @@ export function planSession(p: PlanInput): Block[] {
   const unlocked = blocks.filter((b) => (p.unlocked ?? [...SKILLS]).includes(b.skill));
   const weakest = [...unlocked].sort((a, b) => p.mastery[a.skill] - p.mastery[b.skill])[0];
   // donors: strongest first, each keeps at least 2 minutes; the weakest gets whatever was freed (up to 5)
-  let need = 5;
+  const spread = Math.max(...unlocked.map((b) => p.mastery[b.skill])) - (weakest ? p.mastery[weakest.skill] : 0);
+  let need = spread < 0.05 ? 0 : 5; // nothing to rebalance when every skill is equally strong (a new player)
   for (const d of [...blocks].sort((a, b) => p.mastery[b.skill] - p.mastery[a.skill])) {
     if (!weakest || d === weakest || need === 0) continue;
     const give = Math.min(need, Math.max(0, d.minutes - 2));

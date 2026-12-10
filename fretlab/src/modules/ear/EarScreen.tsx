@@ -36,7 +36,7 @@ export function EarScreen() {
               <li key={m.id}>
                 <button class="tile" style="width:100%" id={`ear-${m.id}`} onClick={() => (earModule.value = m.id)}>
                   <span style="flex:1"><strong style="font-family:var(--font-serif);font-size:18px">{m.title}</strong><span class="hint" style="margin:0;display:block">{m.blurb}</span></span>
-                  <span class="mono hint" style="margin:0">{mastery}%</span>
+                  <span class="mono hint" style="margin:0">{model.practised(m.skill) ? `${mastery}%` : '–'}</span>
                   <Icon name="chevron" size={18} />
                 </button>
               </li>

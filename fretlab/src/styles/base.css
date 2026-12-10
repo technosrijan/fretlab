@@ -196,3 +196,18 @@ button:disabled { opacity: .4; }
 .hold { display: flex; gap: 3px; }
 .hold i { width: 14px; height: 8px; border: var(--hair) solid var(--rule); border-radius: var(--r-chip); }
 .hold i.on { background: var(--moss); border-color: var(--moss); }
+
+/* Today */
+.sessbar { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--margin); border-top: var(--hair) solid var(--rule); background: var(--surface); }
+.meter { display: block; height: 4px; margin-top: var(--s1); border-radius: var(--r-chip); background: var(--rule); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--moss); }
+.cal { display: flex; gap: 6px; margin-top: var(--s2); }
+.calw { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.calw i { display: block; height: 18px; border-radius: var(--r-chip); background: var(--rule); opacity: .55; }
+.calw i.x { background: transparent; border: var(--hair) dashed var(--rule); opacity: .5; }
+.calw i.h1 { background: var(--moss); opacity: .35; } .calw i.h2 { background: var(--moss); opacity: .65; } .calw i.h3 { background: var(--moss); opacity: 1; }
+.setrow { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) 0; border-top: var(--hair) solid var(--rule); }
+.setrow:first-of-type { border-top: 0; }
+input[type='range'] { width: 100%; padding: 0; }
+.setrow { flex-wrap: wrap; }
+input[type='range'] { accent-color: var(--signal); }

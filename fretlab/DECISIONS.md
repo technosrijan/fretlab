@@ -47,3 +47,14 @@
 - The mic is opened with echo cancellation, noise suppression and AGC off, analyser only, and stops after 60 s idle or when the page is hidden.
 - `window.__sing` exposes the capture and mic for headless checks.
 - Verified headlessly with a fake-mic wav (196 Hz reads G, +0 cents). Real singing and iPhone behaviour still need a device check.
+
+## M8 Today, settings, first run
+
+- The learning model was never persisted before this milestone. Boot now loads items and key exposure, saves dirty items 1.5 s after a change and on `visibilitychange`.
+- Session runner: a global `session` signal and a bar above the tab bar. Blocks open the matching module (Neck opens one drill, chosen from the weakest neck item, else rotated by day). The timer never interrupts a question; at zero the bar only says so. A session with no answered questions is not recorded.
+- Planner change: the "weakest skill gets +5 minutes" rule is skipped when mastery spread is under 5 points, otherwise a new player's first plan drained Neck to 2 minutes for no reason.
+- Unseen skills show a dash instead of the model's neutral 50%.
+- Streak: consecutive local days with any recorded session, counting through yesterday so the streak is not shown as broken before today's practice.
+- A snapshot of mastery is written once per day (at boot if there is data, and at session end) to feed the sparklines.
+- Storage persistence is requested after the first recorded session. Sing joins the plan only after the mic explainer was accepted and Degrees level 3 is unlocked.
+- First-run sheet is gated by kv `firstRun`. Reset clears all stores and settings.

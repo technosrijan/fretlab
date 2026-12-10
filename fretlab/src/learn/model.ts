@@ -9,6 +9,7 @@ export class LearningModel {
   private dirty = new Set<string>();
   private lastReported = new Map<Skill, string>();
   onChange: () => void = () => {};
+  onReport: (id: string, ok: boolean) => void = () => {};
 
   get(id: string): Item {
     let it = this.items.get(id);
@@ -21,6 +22,7 @@ export class LearningModel {
     this.dirty.add(id);
     this.lastReported.set(skillOf(id), id);
     this.onChange();
+    this.onReport(id, ok);
     return next;
   }
   /** Weighted draw over candidate item ids. `rand` is injectable for tests. */
@@ -36,6 +38,8 @@ export class LearningModel {
     const pool = unlockedIds ? unlockedIds.map((id) => this.get(id)) : [...this.items.values()].filter((i) => i.skill === skill);
     return mastery(pool);
   }
+  /** True once any item of the skill has been answered; unseen skills show a dash rather than a made-up percentage. */
+  practised(skill: Skill): boolean { for (const i of this.items.values()) if (i.skill === skill && i.n > 0) return true; return false; }
   allMastery(): Record<Skill, number> {
     return Object.fromEntries(SKILLS.map((s) => [s, this.masteryOf(s)])) as Record<Skill, number>;
   }

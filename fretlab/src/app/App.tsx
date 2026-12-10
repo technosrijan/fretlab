@@ -1,19 +1,22 @@
-import { Header } from './Header';
 import { TabBar } from './TabBar';
 import { Toast } from './Toast';
-import { TABS, tab } from './router';
+import { tab } from './router';
 import { Debug } from '../modules/debug/Debug';
 import { LabScreen } from '../modules/lab/LabScreen';
 import { EarScreen } from '../modules/ear/EarScreen';
+import { TodayScreen } from '../modules/today/TodayScreen';
+import { FirstRun } from '../modules/today/FirstRun';
+import { SessionBar } from './SessionBar';
 import { NeckScreen } from '../modules/neck/NeckScreen';
 
 export function App() {
   if (location.hash === '#debug') return <Debug />;
-  const title = TABS.find((t) => t.id === tab.value)!.label;
   return (
     <div class="shell">
-      {tab.value === 'neck' ? <NeckScreen /> : tab.value === 'lab' ? <LabScreen /> : tab.value === 'ear' ? <EarScreen /> : <><Header title={title} /><main class="screen"><p class="caption">{title}</p></main></>}
+      {tab.value === 'neck' ? <NeckScreen /> : tab.value === 'lab' ? <LabScreen /> : tab.value === 'ear' ? <EarScreen /> : <TodayScreen />}
+      <SessionBar />
       <TabBar />
+      <FirstRun />
       <Toast />
     </div>
   );

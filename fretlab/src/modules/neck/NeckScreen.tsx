@@ -6,7 +6,7 @@ import { model } from '../../learn/model';
 import { DRILL_IDS, DRILL_NAME, DROP2_UNLOCK, type DrillId, advances } from './drills';
 import { DrillRun } from './DrillRun';
 import { Explore } from './Explore';
-import { levelOf, setLevel } from './state';
+import { levelOf, neckLaunch, setLevel } from './state';
 import { Segmented } from '../../ui/Controls';
 
 const size = () => {
@@ -19,6 +19,8 @@ export function NeckScreen() {
   const [summary, setSummary] = useState<null | { drill: DrillId; correct: number; total: number; up: boolean }>(null);
   const [sz, setSz] = useState(size);
   useEffect(() => { const f = () => setSz(size()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+
+  useEffect(() => { const l = neckLaunch.value; if (l) { neckLaunch.value = null; setMode({ drill: l.drill, level: l.level }); } });
 
   const unlockedDrill = (d: DrillId) => d !== 'drop2' || levelOf(DROP2_UNLOCK.drill).unlocked >= DROP2_UNLOCK.level;
 
