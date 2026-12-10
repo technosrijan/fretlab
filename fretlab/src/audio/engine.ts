@@ -305,6 +305,19 @@ export class AudioEngine implements VoiceHost {
     const notes = toMidi(v).map((n) => ({ midi: n.midi, string: n.string }));
     return this.scheduleNotes(notes, this.ctx.currentTime + 0.045, { tone: o.tone ?? 'guitar', dir: o.dir ?? 'down', vel: o.vel, dur: o.dur });
   }
+  /** Stop the previous music and play these exact notes (tapped frets, drill answers). */
+  playSpecs(notes: NoteSpec[], o: Partial<PlayOpts> = {}) {
+    this.unlock(false);
+    if (!this.hasCtx) return { onset: 0, total: 0 };
+    this.stopAll('music', 0.05);
+    return this.scheduleNotes(notes, this.ctx.currentTime + 0.045, { tone: o.tone ?? 'guitar', dir: o.dir ?? 'down', vel: o.vel, dur: o.dur });
+  }
+  /** One note that rings alongside whatever else is sounding (fret taps). */
+  playNote(midi: number, string: number | undefined, tone: ToneId, vel = 0.9) {
+    this.unlock(false);
+    if (!this.hasCtx) return;
+    return this.scheduleNotes([{ midi, string }], this.ctx.currentTime + 0.01, { tone, dir: 'block', vel, dur: 2.2 });
+  }
   /** Metronome blip: 30ms sine, 1.5 kHz on beat 1, 1 kHz otherwise, on the click bus. */
   click(t: number, accent: boolean) {
     if (!this.hasCtx) return;
