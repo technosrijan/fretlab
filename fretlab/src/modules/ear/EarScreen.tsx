@@ -5,13 +5,15 @@ import { type EarModule, earModule } from './route';
 import { BassScreen } from './functional/BassScreen';
 import { DegreesScreen } from './functional/DegreesScreen';
 import { ProgressionsScreen } from './functional/ProgressionsScreen';
+import { SingScreen } from '../sing/SingScreen';
 import { QualitiesScreen } from './qualities/QualitiesScreen';
 
-const MODULES: { id: EarModule; title: string; blurb: string; skill: 'degrees' | 'bass' | 'progressions' | 'qualities' }[] = [
+const MODULES: { id: EarModule; title: string; blurb: string; skill: 'degrees' | 'bass' | 'progressions' | 'qualities' | 'sing' }[] = [
   { id: 'degrees', title: 'Degrees', blurb: 'Name a note by its pull toward home, in any key.', skill: 'degrees' },
   { id: 'bass', title: 'Bass', blurb: 'Follow the root movement under a progression.', skill: 'bass' },
   { id: 'progressions', title: 'Progressions', blurb: 'Name every chord as a numeral.', skill: 'progressions' },
   { id: 'qualities', title: 'Qualities', blurb: 'Hear the colour of a chord: maj7, min7, sus, diminished, 9ths and 13ths.', skill: 'qualities' },
+  { id: 'sing', title: 'Sing', blurb: 'Sing a degree, a chord tone or a bass note and see how close you land.', skill: 'sing' },
 ];
 
 export function EarScreen() {
@@ -21,6 +23,7 @@ export function EarScreen() {
     case 'bass': return <BassScreen onBack={back} />;
     case 'progressions': return <ProgressionsScreen onBack={back} />;
     case 'qualities': return <QualitiesScreen onBack={back} />;
+    case 'sing': return <SingScreen onBack={back} />;
   }
   return (
     <>

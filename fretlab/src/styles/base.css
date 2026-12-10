@@ -190,3 +190,9 @@ button:disabled { opacity: .4; }
 .padkey.bad { outline: 2px solid var(--crimson); outline-offset: -2px; }
 .padkey.dim { opacity: .4; }
 .eslot:disabled { opacity: 1; }
+
+/* Sing */
+.pitchcv { width: 100%; height: 180px; background: var(--surface); border: var(--hair) solid var(--rule); border-radius: var(--r-tile); display: block; }
+.hold { display: flex; gap: 3px; }
+.hold i { width: 14px; height: 8px; border: var(--hair) solid var(--rule); border-radius: var(--r-chip); }
+.hold i.on { background: var(--moss); border-color: var(--moss); }

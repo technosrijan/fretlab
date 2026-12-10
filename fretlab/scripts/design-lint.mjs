@@ -32,7 +32,7 @@ for (const f of files) {
     }
     if (/copy\.ts$/.test(rel) && /!/.test(line.replace(/!==|!=|!\./g, ''))) bad.push(`${rel}:${i + 1} exclamation mark`);
     if (/\.tsx$/.test(rel)) {
-      const m = line.match(/>([^<>{}]*!)[^<>{}]*</);
+      const m = line.match(/>[^<>{}]*[\w.)'’”]!(?=[\s<]|$)[^<>{}]*</);   // text like "Nice!", not `a !== b` or `!x`
       if (m) bad.push(`${rel}:${i + 1} exclamation mark in JSX text`);
     }
   });

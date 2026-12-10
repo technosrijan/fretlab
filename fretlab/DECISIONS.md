@@ -38,3 +38,12 @@
 - Degrees: `walkHome` takes the shorter way home for diatonic degrees (so 5 resolves 5→6→7→1; ties go down) and steps chromatic degrees to the neighbour named in the degree descriptions (♭2→1, ♭3→2, ♯4→5, ♭6→5, ♭7→6) first. Registers are clamped to MIDI 40–88.
 - After a correct Bass or Progressions answer the progression plays once with the playhead, then auto-advances 1.2 s later (if enabled); the spec's loop-until-next on results is available through the Loop toggle only before answering.
 - New setting `earDrone` (off): drone under the cadence.
+
+## M7 Sing
+
+- YIN runs on the main thread (frame 2048, window 1024, threshold 0.12, gate -45 dBFS). If a frame costs more than 4 ms on an iPhone 12, move it to an AudioWorklet.
+- Match tolerance 35 cents, hold 0.4 s, gap forgiveness 80 ms; median-5 smoother with octave fold.
+- Frames are ignored while the prompt note is sounding. The Bass exercise uses a relaxed music threshold plus an RMS margin to cope with speaker bleed. Not verified on a real phone.
+- The mic is opened with echo cancellation, noise suppression and AGC off, analyser only, and stops after 60 s idle or when the page is hidden.
+- `window.__sing` exposes the capture and mic for headless checks.
+- Verified headlessly with a fake-mic wav (196 Hz reads G, +0 cents). Real singing and iPhone behaviour still need a device check.
