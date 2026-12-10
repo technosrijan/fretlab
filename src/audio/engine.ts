@@ -5,6 +5,10 @@ import { iosSession } from './iosSession';
 import { type VoiceHost, epVoice, padVoice } from './synth/voices';
 
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+/** Volume slider (0–1) to gain, over a 30 dB range so each step sounds like the same change. */
+export const volGain = (v: number) => (v <= 0 ? 0 : Math.pow(10, (-30 * (1 - Math.min(1, v))) / 20));
+/** Level lift after the glue compressor: phones need it (measured with MAKEUP_DB at 0: chords sat near −25 dB). */
+export const MAKEUP_DB = 9;
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
 type Bus = 'music' | 'drone';
@@ -81,8 +85,12 @@ export class AudioEngine implements VoiceHost {
     };
     const comp = c.createDynamicsCompressor();
     comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3.5; comp.attack.value = 0.005; comp.release.value = 0.25;
-    const master = this.master = c.createGain(); master.gain.value = this.vol;
-    // master ← compressor ← { music (dry + wet), drone, click }
+    const master = this.master = c.createGain(); master.gain.value = volGain(this.vol);
+    const makeup = c.createGain(); makeup.gain.value = Math.pow(10, MAKEUP_DB / 20);
+    // brick-wall limiter after the volume, so full volume is loud but never clips
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;
+    // destination ← limiter ← master (volume) ← makeup ← compressor ← { music (dry + wet), drone, click }
     const music = this.music = c.createGain();
     const dry = this.dry = c.createGain();
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 45; hp.Q.value = 0.5;
@@ -101,7 +109,7 @@ export class AudioEngine implements VoiceHost {
     droneBus.connect(duck); duck.connect(comp);
     const click = this.clickBus = c.createGain(); click.gain.value = 0.7;
     click.connect(comp);
-    comp.connect(master); master.connect(c.destination);
+    comp.connect(makeup); makeup.connect(master); master.connect(lim); lim.connect(c.destination);
     return true;
   }
   impulse(sec: number, decay: number): AudioBuffer {
@@ -172,7 +180,8 @@ export class AudioEngine implements VoiceHost {
     if (this.dec) return this.dec;
     this.init(); return this.ctx;
   }
-  setVol(v: number) { this.vol = v; if (this.hasCtx) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.03); }
+  /** The one volume control for all sound. The slider is in loudness steps: 0 mutes, 1 is full, 0.5 is 15 dB down. */
+  setVol(v: number) { this.vol = clamp(v, 0, 1); if (this.hasCtx) this.master.gain.setTargetAtTime(volGain(this.vol), this.ctx.currentTime, 0.03); }
   setDroneLevelDb(db: number) { if (this.hasCtx) this.droneBus.gain.setTargetAtTime(Math.pow(10, db / 20), this.ctx.currentTime, 0.05); }
 
   bank(id: ToneId) { return this.banks[id]; }
@@ -234,7 +243,7 @@ export class AudioEngine implements VoiceHost {
     let s = notes[0]; for (const n of notes) if (Math.abs(n - midi) < Math.abs(s - midi)) s = n;
     const smp = bank.buf[s];
     const src = c.createBufferSource(); src.buffer = smp.buf; src.playbackRate.value = Math.pow(2, (midi - s) / 12);
-    const amp = c.createGain(); const peak = gain * vel * smp.norm * (T.gain ?? 1);
+    const amp = c.createGain(); const peak = gain * vel * smp.norm;
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4; lp.frequency.value = 4500 + 11000 * vel * vel; // velocity brightness
     src.connect(lp); lp.connect(amp); this.out(amp, midi).connect(this.dry);
     amp.gain.setValueAtTime(peak, t);
@@ -259,7 +268,7 @@ export class AudioEngine implements VoiceHost {
     const T = TONES[id], bank = this.banks[id];
     const sorted = [...notes].sort((a, b) => a.midi - b.midi);
     const n = sorted.length;
-    const gain = 0.44 / Math.sqrt(n);
+    const gain = (0.44 / Math.sqrt(n)) * (T.gain ?? 1);   // equal loudness whatever the chord size or instrument
     const dir = o.dir ?? 'down';
     const velScale = o.vel ?? 1;
     this.wet.gain.setTargetAtTime(T.wet, Math.max(c.currentTime, t0 - 0.01), 0.02);

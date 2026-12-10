@@ -56,7 +56,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
       <div class="caption" style="margin-top:var(--s4)">Sound</div>
       <Row label="Instrument"><Segmented label="Instrument" value={s.tone} options={TONE_IDS.map((t) => ({ id: t, label: TONE_LABEL[t] }))} onChange={(v) => set('tone', v)} /></Row>
       <Row label="Qualities instrument"><Segmented label="Qualities instrument" value={s.qualitiesTone} options={TONE_IDS.map((t) => ({ id: t, label: TONE_LABEL[t] }))} onChange={(v) => set('qualitiesTone', v)} /></Row>
-      <Field label={`Volume ${Math.round(s.vol * 100)}%`}><input type="range" min="0.2" max="1" step="0.05" value={s.vol} aria-label="Volume" onInput={(e) => set('vol', Number((e.target as HTMLInputElement).value))} /></Field>
+      <Field label={`Volume ${Math.round(s.vol * 100)}%`}><input type="range" min="0" max="1" step="0.05" value={s.vol} aria-label="Volume" onInput={(e) => set('vol', Number((e.target as HTMLInputElement).value))} /></Field>
       <Row label="Drone sound"><Segmented label="Drone sound" value={s.droneTone} options={[{ id: 'tanpura', label: 'Tanpura' }, { id: 'pad', label: 'Pad' }]} onChange={(v) => set('droneTone', v)} /></Row>
       <Field label={`Drone level ${s.droneDb} dB`}><input type="range" min="-30" max="-3" step="1" value={s.droneDb} aria-label="Drone level" onInput={(e) => set('droneDb', Number((e.target as HTMLInputElement).value))} /></Field>
       <Row label="Drone in Ear" hint="Hold the key note under each cadence."><Toggle label="Drone in Ear" on={s.earDrone} onChange={(v) => set('earDrone', v)} /></Row>

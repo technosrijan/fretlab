@@ -3,7 +3,6 @@ import { Sheet } from '../../../app/Sheet';
 import { Toggle } from '../../../ui/Controls';
 import { Icon } from '../../../ui/icons';
 import { settings } from '../../../state/settings';
-import { audio } from '../../../audio/engine';
 import { type Fam, ALL, BY, FAMS, LEVELS, PASS, PRESETS, ROUND, T1, T2 } from './data';
 import { type QData, statsView } from './logic';
 
@@ -111,7 +110,7 @@ export function QSettingsSheet({ d, onChange, onReset, onClose }: { d: QData; on
       {row('Arpeggiate', 'Play notes one by one, low to high.', <Toggle label="Arpeggiate" on={d.settings.arp} onChange={(v) => onChange({ arp: v })} />)}
       {row('Guitar voicings', 'Play each quality as a playable guitar voicing.', <Toggle label="Guitar voicings" on={d.settings.guitarVoicings} onChange={(v) => onChange({ guitarVoicings: v })} />)}
       {row('Haptics', 'A small tap on every press.', <Toggle label="Haptics" on={s.haptics} onChange={(v) => { settings().value = { ...settings().value, haptics: v }; }} />)}
-      {row('Volume', '', <input type="range" min="0" max="1" step="0.05" value={s.vol} aria-label="Volume" onInput={(e) => { const v = Number((e.target as HTMLInputElement).value); settings().value = { ...settings().value, vol: v }; audio.setVol(v); }} />)}
+      {row('Volume', '', <input type="range" min="0" max="1" step="0.05" value={s.vol} aria-label="Volume" onInput={(e) => { const v = Number((e.target as HTMLInputElement).value); settings().value = { ...settings().value, vol: v }; }} />)}
       {row('Offline', offline ? 'Ready. The app and recordings work without a connection.' : 'Not cached yet. Open once with a connection.', null)}
       {row('Reset progress', 'Clears levels, scores and per-chord stats.', <button class="btn small" id="q-reset" style="color:var(--crimson)" onClick={() => { if (armed) { setArmed(false); onReset(); } else { setArmed(true); setTimeout(() => setArmed(false), 3000); } }}>{armed ? 'Tap again' : 'Reset'}</button>)}
       <p class="hint">Keys: 1 to 9 and 0 answer · space replay · enter next · a arpeggio · t instrument.</p>
