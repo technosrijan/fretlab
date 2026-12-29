@@ -27,4 +27,13 @@ export function mastery(items: Item[]): number {
   if (!items.length) return 0.5;
   return items.reduce((a, it) => a + (it.n < 3 ? 0.5 : it.ewma), 0) / items.length;
 }
+/** Answers a skill needs before a percentage means anything: one wrong answer is not "38%". */
+export const SETTLED = 10;
+export interface Standing { n: number; pct: number | null }
+/** How a skill stands, from the items seen at least three times. `pct` is null until there are enough answers. */
+export function standing(items: Item[]): Standing {
+  const n = items.reduce((a, i) => a + i.n, 0);
+  const known = items.filter((i) => i.n >= 3);
+  return { n, pct: n < SETTLED || !known.length ? null : Math.round((known.reduce((a, i) => a + i.ewma, 0) / known.length) * 100) };
+}
 export type { Skill };

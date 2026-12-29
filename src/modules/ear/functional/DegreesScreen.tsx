@@ -54,7 +54,7 @@ function Answer({ q, done, onResult }: AnswerProps<DegreeQuestion>) {
 
 const spec: Spec<DegreeQuestion> = {
   id: 'degrees', title: 'Degrees', levels: DEGREE_LEVELS.map((l) => l.name), prompt: 'Which scale degree is this note?',
-  modeOf: (l) => DEGREE_LEVELS[l - 1].mode,
+  unit: 'notes', modeOf: (l) => DEGREE_LEVELS[l - 1].mode,
   make: (level, k) => makeDegreeQuestion(level, k, Math.random, pick),
   keyOf: (q) => q.key,
   play: (q, o) => playMidis(q.midis, o.at, o.slow ? NOTE_GAP / 0.6 : NOTE_GAP, o.slow ? 1.8 : 1.2),

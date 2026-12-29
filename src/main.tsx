@@ -10,10 +10,11 @@ import './styles/base.css';
 import { App } from './app/App';
 import { bootAudio, healReplay } from './audio/heal';
 import { preloadTones } from './audio/banks';
+import { watchForUpdates } from './app/update';
 import { toast } from './app/Toast';
 import { flush, getStore } from './store/persist';
 import { model } from './learn/model';
-import { loadProgress, tick, wireSession } from './state/session';
+import { loadProgress, restoreSession, tick, wireSession } from './state/session';
 
 fitViewport();
 bootAudio({
@@ -23,6 +24,7 @@ bootAudio({
 void initStore().then(async () => {
   await model.load(getStore());
   await loadProgress();
+  await restoreSession();
   wireSession();
   restoreLab();
   let t: number | undefined;
@@ -32,6 +34,7 @@ void initStore().then(async () => {
   preloadTones(() => [settings().value.tone, settings().value.qualitiesTone]);
   effect(() => audio.setVol(settings().value.vol));   // one volume for everything: every slider writes this setting
   render(<App />, document.getElementById('app')!);
+  void watchForUpdates();
   // fade out the launch screen that index.html paints before any code loads
   const boot = document.getElementById('boot');
   if (boot) requestAnimationFrame(() => { boot.classList.add('out'); setTimeout(() => boot.remove(), 400); });

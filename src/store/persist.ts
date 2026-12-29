@@ -16,6 +16,10 @@ export async function initStore(custom?: Store): Promise<Store> {
 }
 export const getStore = () => store;
 
+/** While a backup is put back nothing else may write: an old setting saved a moment later would undo part of it. */
+let sealed = false;
+export function seal(on: boolean) { sealed = on; if (on) { clearTimeout(timer); timer = undefined; pending.clear(); } }
+
 export function flush() {
   clearTimeout(timer); timer = undefined;
   const entries = [...pending.entries()];
@@ -25,6 +29,7 @@ export function flush() {
 /** Debounced 300 ms write-through. */
 export function writeKv(key: string, value: unknown) {
   cache.set(key, value);
+  if (sealed) return;
   pending.set(key, value);
   clearTimeout(timer);
   timer = window.setTimeout(() => { void flush(); }, 300);

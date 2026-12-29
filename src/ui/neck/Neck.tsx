@@ -36,7 +36,7 @@ export function Neck(p: NeckProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const aria = p.ariaFor ?? defaultAria;
 
-  // Only runs while voices sound: a single rAF loop reading the audio clock.
+  // Runs only while voices sound: a note wakes the loop, silence puts it back to sleep.
   useEffect(() => {
     const c = canvas.current;
     if (!c) return;
@@ -47,15 +47,15 @@ export function Neck(p: NeckProps) {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const color = getComputedStyle(document.documentElement).getPropertyValue('--bone').trim() || '#ECE5D8';
     let raf = 0;
-    let idle = true;
     const loop = () => {
       const act = audio.activeNow();
-      if (act.length) { drawWaves(ctx, g, act.map((a) => a.v), audio.now, color, reduced); idle = false; }
-      else if (!idle) { ctx.clearRect(0, 0, g.width, g.height); idle = true; }
-      raf = requestAnimationFrame(loop);
+      if (act.length) { drawWaves(ctx, g, act.map((a) => a.v), audio.now, color, reduced); raf = requestAnimationFrame(loop); }
+      else { ctx.clearRect(0, 0, g.width, g.height); raf = 0; }
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    // the note is added to the active list just after this call, so look on the next frame
+    const wake = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    audio.wakers.add(wake); wake();
+    return () => { audio.wakers.delete(wake); cancelAnimationFrame(raf); };
   }, [g.width, g.height]);
 
   // keep the active voicing in view (280 ms ease)

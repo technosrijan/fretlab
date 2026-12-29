@@ -9,14 +9,14 @@ import { type Tab, tab } from './router';
 export type TourStep = { tab: Tab; sel: string; title: string; body: string };
 
 export const TOUR: TourStep[] = [
-  { tab: 'today', sel: '.hero', title: 'Your set for today', body: 'Tap play and FretLab runs a short session, built from what you know least. Pick the length underneath.' },
-  { tab: 'today', sel: '#plan', title: 'The set list', body: 'Each track is one exercise. Tap any of them to practise it on its own.' },
-  { tab: 'today', sel: '#mastery', title: 'How you are doing', body: 'Each ring fills as a skill settles in. The calendar below keeps your streak.' },
+  { tab: 'today', sel: '#today-pick', title: 'One thing to start with', body: 'Today opens on the one thing that needs work most, and says why. Start plays it, then the rest of a short set.' },
+  { tab: 'today', sel: '#plan', title: 'If you have time', body: 'The rest of the set, in order. Tap any of them to practise it on its own. Pick how long the set runs underneath.' },
+  { tab: 'today', sel: '#open-progress', title: 'How you are doing', body: 'Every skill, what you miss most in it, and the days you have practised.' },
   { tab: 'lab', sel: '.dia', title: 'Lab: play with harmony', body: 'These are the chords of the key. Tap one to hear it, tap it again to add it to your progression.' },
   { tab: 'lab', sel: '#play', title: 'Hear it back', body: 'Play loops your progression. Change the key, the tempo or the feel, and load songs from the menu.' },
   { tab: 'neck', sel: '.neckzone', title: 'Neck: see the fretboard', body: 'Every note keeps its colour wherever it appears. Tap a dot to hear it.' },
   { tab: 'neck', sel: '.zoomctl', title: 'Zoom the neck', body: 'Pinch with two fingers or use these buttons. Tap the percentage to reset.' },
-  { tab: 'ear', sel: '#ear-degrees', title: 'Ear: train what you hear', body: 'Five trainers: degrees, bass lines, progressions, chord qualities and singing. Each levels up as you improve. Degrees is a good place to start.' },
+  { tab: 'ear', sel: '#ear-degrees', title: 'Ear: train what you hear', body: 'Six trainers. Only Sing needs the mic, and none of them needs a guitar in your hands. Each levels up as you improve. Degrees is a good place to start.' },
   { tab: 'today', sel: '#open-settings', title: 'Make it yours', body: 'Sound, theme, left-handed neck and backups live here. You can take this tour again from Settings at any time.' },
 ];
 

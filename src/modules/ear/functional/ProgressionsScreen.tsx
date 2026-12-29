@@ -3,25 +3,28 @@ import { model } from '../../../learn/model';
 import { Numeral } from '../../../ui/Numeral';
 import { haptic } from '../../../ui/haptics';
 import { key as mkKey } from '../../../theory/keys';
-import { numeral, numeralText, functionOf, tokenNumeral } from '../../../theory/numerals';
+import { numeral, numeralText, tokenNumeral } from '../../../theory/numerals';
 import { display, pc as pcOf } from '../../../theory/pitch';
 import { spellPc } from '../../../theory/spelling';
 import { chord } from '../../../theory/chords';
 import { trainRequest } from '../handoff';
-import { PROG_LEVELS, type ProgQuestion, makeProgQuestion, sameChord, tokenChord } from './progressions';
+import { PROG_LEVELS, type ProgQuestion, makeProgQuestion, sameChord, tokenChord, tokenText } from './progressions';
 import { Pad, SlotRow } from './Pad';
 import { type AnswerProps, FunctionalEar, type Spec } from './Shell';
 import { chordSteps, seq } from './sound';
 
 const BPM = 72;
 interface PQ extends ProgQuestion { pad: string[]; custom: boolean }
-const pick = (pool: string[], previous?: string) => model.pick(pool.map((t) => `prog:${t}`), { previous: previous ? `prog:${previous}` : undefined }).slice(5);
-const FN_INK: Record<string, string> = { T: 'var(--ink)', PD: 'var(--cobalt)', D: 'var(--vermilion)' };
+/** The same id an answer is reported under, so what you miss is what comes back. */
+const idOf = (k: ProgQuestion['key'], t: string) => `prog:${tokenText(k, t)}`;
+export const pickProg = (k: ProgQuestion['key'], rand: () => number = Math.random) => (pool: string[], previous?: string) => {
+  const want = model.pick(pool.map((t) => idOf(k, t)), { previous: previous ? idOf(k, previous) : undefined, rand });
+  return pool.find((t) => idOf(k, t) === want)!;
+};
 
 function tokenLabel(k: ProgQuestion['key'], t: string) {
   return <Numeral n={tokenNumeral(k, t, tokenChord(k, t))} />;
 }
-const inkFor = (k: ProgQuestion['key'], t: string) => { try { const c = tokenChord(k, t); return FN_INK[functionOf(k, c)] ?? 'var(--ochre)'; } catch { return undefined; } };
 
 function Answer({ q, done, playhead, onResult }: AnswerProps<PQ>) {
   const [vals, setVals] = useState<(string | null)[]>(q.chords.map(() => null));
@@ -51,7 +54,7 @@ function Answer({ q, done, playhead, onResult }: AnswerProps<PQ>) {
     <>
       <SlotRow active={sel} playhead={done ? playhead : undefined} onSelect={done ? undefined : setSel}
         slots={q.chords.map((_, i) => ({ label: vals[i] ? tokenLabel(q.key, vals[i]!) : null, state: done ? (good(i) ? 'ok' : 'bad') : '', correct: tokenLabel(q.key, q.tokens[i]) }))} />
-      {!done && <Pad cols={q.pad.length > 10 ? 5 : 4} keys={q.pad.map((t) => ({ id: t, label: tokenLabel(q.key, t), ink: inkFor(q.key, t) }))} onPick={tap} />}
+      {!done && <Pad cols={q.pad.length > 10 ? 5 : 4} keys={q.pad.map((t) => ({ id: t, label: tokenLabel(q.key, t)}))} onPick={tap} />}
       {!done && <button class="btn primary" id="f-submit" style="width:100%;margin-top:var(--s2)" disabled={!filled} onClick={submit}>Check</button>}
     </>
   );
@@ -69,12 +72,12 @@ function makeQ(level: number, k: ProgQuestion['key']): PQ {
     const pad = Array.from(new Set([...toks, ...(kk.mode === 'major' ? PROG_LEVELS[8].pad : PROG_LEVELS[5].pad)]));
     return { key: kk, level, chords: moved, tokens: toks, beats: 4, pad, custom: true };
   }
-  const q = makeProgQuestion(level, k, Math.random, pick);
+  const q = makeProgQuestion(level, k, Math.random, pickProg(k));
   return { ...q, pad: L.pad, custom: false };
 }
 const spec: Spec<PQ> = {
   id: 'progressions', title: 'Progressions', levels: PROG_LEVELS.map((l) => l.name), prompt: 'Name the numeral of every chord.',
-  modeOf: (l) => PROG_LEVELS[l - 1].mode, loop: true,
+  unit: 'chords', modeOf: (l) => PROG_LEVELS[l - 1].mode, loop: true,
   make: makeQ, keyOf: (q) => q.key,
   play: (q, o) => {
     const bpm = o.slow ? BPM * 0.6 : BPM;

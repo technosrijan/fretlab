@@ -1,5 +1,5 @@
 import { type Chord, chord } from '../../../theory/chords';
-import { type Key } from '../../../theory/keys';
+import { type Key, key as mkKey } from '../../../theory/keys';
 import { numeralText, numeral } from '../../../theory/numerals';
 import { parseNumeral } from '../../../theory/parse';
 import { pc, transpose, interval } from '../../../theory/pitch';
@@ -35,6 +35,10 @@ function build(k: Key, token: string): Chord {
   if (inv === '3') return chord(r.chord.root, r.chord.quality, transpose(r.chord.root, interval(r.chord.quality === 'min' ? 'b3' : '3')));
   return chord(r.chord.root, '7', transpose(r.chord.root, interval('b7')));
 }
+
+const C = mkKey('C', 'major');
+/** The degree a pool token puts in the bass: V/7 is V7 over its own seventh, which is the 4 of the key. */
+export const tokenDegree = (token: string): string => bassDegree(C, build(C, token));
 
 export function makeBassQuestion(level: number, k: Key, pick: (pool: string[], previous?: string) => string): BassQuestion {
   const L = BASS_LEVELS[level - 1];

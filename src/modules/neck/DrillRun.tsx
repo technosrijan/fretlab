@@ -8,6 +8,7 @@ import type { Marker } from '../../ui/neck/markers';
 import { haptic } from '../../ui/haptics';
 import { display } from '../../theory/pitch';
 import { toMidi } from '../../guitar/fretboard';
+import { neckDrilling } from './state';
 import {
   DRILL_LEN, DRILL_NAME, type DrillId, type Pos, type Prompt, checkBuild, itemsFor, makePrompt, newFindState, samePos, tapFind, toggleTap, type FindState,
 } from './drills';
@@ -50,6 +51,7 @@ export function DrillRun(p: DrillRunProps) {
   const s = settings().value;
 
   useEffect(() => { startedAt.current = Date.now(); }, [prompt]);
+  useEffect(() => { neckDrilling.value = true; return () => { neckDrilling.value = false; }; }, []);
 
   const finish = (ok: boolean, correct: Pos[], wrong: Pos[]) => {
     model.report(prompt.itemId, ok);

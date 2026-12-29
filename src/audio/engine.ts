@@ -60,6 +60,8 @@ export class AudioEngine implements VoiceHost {
   onProgress: (id: ToneId) => void = () => {};
   /** Visual layer: told about every scheduled note and the audio-clock time it starts. */
   onNote: (midi: number, when: number) => void = () => {};
+  /** Called whenever a note is scheduled, so a sleeping animation can wake. */
+  wakers = new Set<() => void>();
   onSick: () => void = () => {};
   onHeal: () => void = () => {};
   /** Drone, scheduler and metronome register here: a rebuilt context orphans their nodes. */
@@ -279,6 +281,7 @@ export class AudioEngine implements VoiceHost {
       else if (T.kind === 'pad') padVoice(this, m.midi, t, v, dur, gain);
       else epVoice(this, m.midi, t, v, dur, gain);
       this.onNote(m.midi, t);
+      this.wakers.forEach((f) => f());
       this.active.push({ midi: m.midi, string: m.string, start: t, releaseAt: t + dur, peak: v, decayTau: T.decayTau, releaseTau: T.rel ?? 0.35 });
     };
     let onset: number, total: number;

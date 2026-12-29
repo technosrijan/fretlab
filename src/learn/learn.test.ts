@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { DAY_MS, applyOutcome, mastery, newItem, weight } from './items';
 import { LearningModel } from './model';
-import { planSession } from './sessionPlan';
-import { skillOf } from './skills';
+import { openWith, planSession } from './sessionPlan';
+import { ActiveClock, QUIET_MS } from './clock';
+import { CHECK_LEN, checkDone, placed, startCheck, stepCheck } from './placement';
+import { reasonFor } from './describe';
+import { SKILLS, skillOf } from './skills';
 
 describe('skillOf', () => {
   it('maps every documented id shape', () => {
@@ -92,32 +95,96 @@ describe('picker over a simulated 200-answer run', () => {
 });
 
 describe('session planner', () => {
-  const mastery = { degrees: 0.7, qualities: 0.6, bass: 0.4, progressions: 0.5, neck: 0.8, sing: 0.5 };
-  it('25 min: template shares, exact total, weakest +5 from strongest', () => {
-    const b = planSession({ minutes: 25, mastery, micAllowed: true, bassLevel: 1, dayIndex: 1 });
+  const mastery = { degrees: 0.7, qualities: 0.6, bass: 0.4, progressions: 0.5, neck: 0.8, sing: 0.5, think: 0.55 };
+  it('25 min: template shares, exact total, weakest +5 from strongest, and it opens the set', () => {
+    const b = planSession({ minutes: 25, mastery, micAllowed: true, dayIndex: 2 });
     expect(b.reduce((a, x) => a + x.minutes, 0)).toBe(25);
-    expect(b.map((x) => x.skill)).toEqual(['degrees', 'neck', 'qualities', 'bass', 'sing']);
+    expect(b.map((x) => x.skill)).toEqual(['bass', 'degrees', 'neck', 'qualities', 'think']);
     const by = Object.fromEntries(b.map((x) => [x.skill, x.minutes]));
     expect(by.bass).toBe(6 + 5);          // 24% of 25, plus 5 as the weakest skill
     expect(by.neck).toBe(2);              // the strongest gave up 4 (keeps 2) …
     expect(by.degrees).toBe(4);           // … and the next strongest gave 1
   });
-  it('without the mic, Sing time goes to Degrees', () => {
-    const b = planSession({ minutes: 25, mastery, micAllowed: false, bassLevel: 1, dayIndex: 1 });
-    expect(b.find((x) => x.skill === 'sing')).toBeUndefined();
-    expect(b.reduce((a, x) => a + x.minutes, 0)).toBe(25);
+  it('without the mic, In your head takes the place of Sing every day', () => {
+    for (const dayIndex of [1, 2]) {
+      const b = planSession({ minutes: 25, mastery, micAllowed: false, dayIndex }).map((x) => x.skill);
+      expect(b).toContain('think'); expect(b).not.toContain('sing');
+    }
+    expect(planSession({ minutes: 25, mastery, micAllowed: true, dayIndex: 1 }).map((x) => x.skill)).toContain('sing');
   });
-  it('Bass until level 4, then alternates with Progressions', () => {
-    expect(planSession({ minutes: 25, mastery, micAllowed: true, bassLevel: 3, dayIndex: 4 }).some((x) => x.skill === 'bass')).toBe(true);
-    const even = planSession({ minutes: 25, mastery, micAllowed: true, bassLevel: 4, dayIndex: 4 }).map((x) => x.skill);
-    const odd = planSession({ minutes: 25, mastery, micAllowed: true, bassLevel: 4, dayIndex: 5 }).map((x) => x.skill);
-    expect(even).toContain('bass'); expect(odd).toContain('progressions');
+  it('Bass and Progressions take turns from day one', () => {
+    const day = (dayIndex: number) => planSession({ minutes: 25, mastery, micAllowed: false, dayIndex }).map((x) => x.skill);
+    expect(day(4)).toContain('bass'); expect(day(5)).toContain('progressions');
+  });
+  it('opens on something new only once what you know is in decent shape', () => {
+    const tried = (s: string) => s !== 'think';
+    expect(openWith(['degrees', 'think', 'bass'], mastery, tried)).toBe('bass');
+    expect(openWith(['degrees', 'think', 'bass'], { ...mastery, bass: 0.8 }, tried)).toBe('think');
+    expect(openWith(['degrees', 'think'], mastery, () => false)).toBe('degrees');
   });
   it('works for 10, 15 and 40 minutes', () => {
     for (const minutes of [10, 15, 40] as const) {
-      const b = planSession({ minutes, mastery, micAllowed: true, bassLevel: 1, dayIndex: 1 });
+      const b = planSession({ minutes, mastery, micAllowed: true, dayIndex: 1 });
       expect(b.reduce((a, x) => a + x.minutes, 0)).toBe(minutes);
       expect(b.every((x) => x.minutes >= 1)).toBe(true);
     }
+  });
+});
+
+describe('what a skill can claim', () => {
+  it('shows no percentage from a handful of answers: one miss is not 38%', () => {
+    const m = new LearningModel();
+    m.report('bass:4', false);
+    expect(m.standing('bass')).toEqual({ n: 1, pct: null });
+    for (let i = 0; i < 9; i++) m.report('bass:4', true);
+    expect(m.standing('bass').n).toBe(10); expect(m.standing('bass').pct).toBeGreaterThan(80);
+  });
+  it('gives a reason from answers that were really given', () => {
+    const m = new LearningModel();
+    expect(reasonFor(m, 'bass')).toMatch(/not tried/);
+    m.report('bass:1', true); expect(reasonFor(m, 'bass')).toMatch(/only just started this one: 1 answer/);
+    for (let i = 0; i < 5; i++) m.report('bass:1', true);
+    for (const ok of [true, false, true, false, false]) m.report('bass:4', ok);
+    expect(reasonFor(m, 'bass')).toBe('Your weakest bass note is the 4: 2 right out of 5 so far.');
+  });
+  it('has something to say about every skill before the first answer', () => {
+    for (const s of SKILLS) expect(reasonFor(new LearningModel(), s).length).toBeGreaterThan(20);
+  });
+});
+
+describe('practice clock', () => {
+  it('adds up gaps between taps, and nothing for a phone left on a stand', () => {
+    const c = new ActiveClock(); let t = 1_000_000;
+    c.mark(t); for (let i = 0; i < 12; i++) c.mark(t += 10_000);
+    expect(c.take()).toBe(2);
+    c.mark(t += QUIET_MS * 540); expect(c.take()).toBe(0);
+    c.mark(t += 30_000); c.pause(); c.mark(t += 30_000); c.mark(t += 30_000);
+    expect(c.take()).toBe(1);
+  });
+  it('never loses the odd seconds', () => {
+    const c = new ActiveClock(); let t = 5_000, sum = 0;
+    c.mark(t); for (let i = 0; i < 100; i++) { c.mark(t += 4_100); sum += c.take(); }
+    expect(sum + c.pending / 60000).toBeCloseTo(410 / 60, 6);
+  });
+});
+
+describe('the ten-question check', () => {
+  const run = (know: number, top: number, rand: () => number, chance = 0.2) => {
+    let c = startCheck(top);
+    while (!checkDone(c)) c = stepCheck(c, rand() < (c.level <= know ? 0.93 : chance), top);
+    expect(c.asked.length).toBe(CHECK_LEN);
+    return placed(c);
+  };
+  let s = 11; const rand = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+  it('lands on your level, or just under it, whatever it is', () => {
+    for (const top of [4, 6, 8, 9]) for (let know = 1; know <= top; know++) {
+      const got = Array.from({ length: 1000 }, () => run(know, top, rand));
+      expect(got.filter((g) => Math.abs(g - know) <= 1).length / 1000, `top ${top}, knows ${know}`).toBeGreaterThan(0.8);
+      expect(got.filter((g) => g > know + 1).length / 1000).toBeLessThan(0.06);
+    }
+  });
+  it('guessing does not skip the levels', () => {
+    const got = Array.from({ length: 500 }, () => run(0, 8, rand, 1 / 3));
+    expect(got.filter((g) => g > 2).length / 500).toBeLessThan(0.16);
   });
 });

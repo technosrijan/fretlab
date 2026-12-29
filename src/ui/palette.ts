@@ -19,8 +19,13 @@ export function canvasNoteColor(): (p: number, alpha?: number) => string {
 /** Text that sits on a note colour. */
 export const ON_NOTE = 'oklch(.2 .04 285)';
 
-/** The key tints the whole app: Neck follows its own key, every other tab follows Lab's. */
-const tintPc = computed(() => pc((tab.value === 'neck' ? neckKey.value : labKey.value).tonic));
+/** A colour always means a note. Lab and Neck show a key, so their controls take the colour of its home note.
+ *  Today and Ear have no key of their own: there the controls are plain ink (see data-tint in tokens.css). */
+const tintPc = computed(() => (tab.value === 'neck' ? pc(neckKey.value.tonic) : tab.value === 'lab' ? pc(labKey.value.tonic) : null));
 export function startKeyTint() {
-  return effect(() => { document.documentElement.style.setProperty('--h', String(noteHue(tintPc.value))); });
+  return effect(() => {
+    const root = document.documentElement, p = tintPc.value;
+    root.dataset.tint = p === null ? 'ink' : 'note';
+    if (p !== null) root.style.setProperty('--h', String(noteHue(p)));
+  });
 }

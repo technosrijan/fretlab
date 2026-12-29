@@ -16,13 +16,13 @@ export function FirstRun() {
   return (
     <Sheet onClose={close}>
       <h2 class="title" style="margin:0 0 var(--s2)">Welcome to FretLab</h2>
-      <p>Train your ear, learn the neck, and see the music as you hear it. Every note has its own colour.</p>
+      <p>Train your ear and learn the neck. Every note keeps its own colour wherever you see it.</p>
       <div class="stack" style="margin:var(--s4) 0"><button class="btn primary" id="first-hear" onClick={hear}>Tap to hear a chord</button></div>
       <ul class="list">
         <li><strong>Today</strong> plans a short set from what you know least.</li>
         <li><strong>Lab</strong> is where you build a progression and hear it.</li>
         <li><strong>Neck</strong> shows chords and drills the fretboard.</li>
-        <li><strong>Ear</strong> trains degrees, bass lines, progressions, qualities and singing.</li>
+        <li><strong>Ear</strong> trains what you hear, with or without a guitar in your hands.</li>
       </ul>
       <p class="hint">It works offline, and nothing leaves your phone. Turn the silent switch off and use headphones for the best sound. Add it to your Home Screen to use it anywhere.</p>
       <div class="stack"><button class="btn" id="first-begin" onClick={begin}>Show me around</button>

@@ -5,7 +5,7 @@ import { glyphs } from '../../../ui/ChordName';
 import { Numeral } from '../../../ui/Numeral';
 import { haptic } from '../../../ui/haptics';
 import { numeral } from '../../../theory/numerals';
-import { BASS_LEVELS, type BassQuestion, makeBassQuestion } from './bass';
+import { BASS_LEVELS, type BassQuestion, makeBassQuestion, tokenDegree } from './bass';
 import { SEMIS, tonicMidi } from './degrees';
 import { Pad, SlotRow } from './Pad';
 import { type AnswerProps, FunctionalEar, type Spec } from './Shell';
@@ -13,7 +13,13 @@ import { chordSteps, seq } from './sound';
 
 const BPM = 72;
 const beatsFor = (level: number) => (level >= 4 ? 4 : 2);
-const pick = (pool: string[], previous?: string) => model.pick(pool.map((t) => `prog:${t}`), { previous: previous ? `prog:${previous}` : undefined }).slice(5);
+/** Choose the bass note first, by what is missed most, then any chord that puts it in the bass. */
+export const pickBass = (pool: string[], previous?: string, rand: () => number = Math.random) => {
+  const id = (t: string) => `bass:${tokenDegree(t)}`;
+  const want = model.pick([...new Set(pool.map(id))], { previous: previous ? id(previous) : undefined, rand });
+  const fits = pool.filter((t) => id(t) === want);
+  return fits[Math.floor(rand() * fits.length)];
+};
 
 function Answer({ q, done, playhead, onResult, hintUsed }: AnswerProps<BassQuestion>) {
   const L = BASS_LEVELS[q.level - 1];
@@ -52,8 +58,8 @@ function Answer({ q, done, playhead, onResult, hintUsed }: AnswerProps<BassQuest
 
 const spec: Spec<BassQuestion> = {
   id: 'bass', title: 'Bass', levels: BASS_LEVELS.map((l) => l.name), prompt: 'Name the bass note of each chord, as a degree of the key.',
-  modeOf: () => 'major', bassOnly: true,
-  make: (level, k) => makeBassQuestion(level, k, pick),
+  unit: 'bass notes', modeOf: () => 'major', bassOnly: true,
+  make: (level, k) => makeBassQuestion(level, k, pickBass),
   keyOf: (q) => q.key,
   play: (q, o) => {
     const bpm = o.slow ? BPM * 0.6 : BPM;

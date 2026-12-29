@@ -62,7 +62,7 @@ export function makeProgQuestion(level: number, k: Key, rnd: () => number, pick:
     let cur = L.startOnI ? L.pool.find((x) => x === 'I' || x === 'i' || x === 'Imaj7')! : pick(L.pool);
     place(cur);
     // one extra (borrowed / secondary) at a random later slot, with its target following a secondary
-    const extra = L.extras.length ? L.extras[Math.floor(rnd() * L.extras.length)] : null;
+    const extra = L.extras.length ? pick(L.extras) : null;
     const extraAt = extra ? 1 + Math.floor(rnd() * (L.len - 2)) : -1;
     while (t.length < L.len) {
       if (extra && t.length === extraAt && !t.includes(extra)) {

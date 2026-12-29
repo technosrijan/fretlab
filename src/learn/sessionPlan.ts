@@ -5,20 +5,20 @@ export interface PlanInput {
   minutes: Minutes;
   mastery: Record<Skill, number>;
   micAllowed: boolean;
-  bassLevel: number;
-  dayIndex: number;           // days since epoch, for alternating Bass / Progressions
+  dayIndex: number;           // days since epoch, for alternating Bass / Progressions and Sing / In your head
   unlocked?: Skill[];
+  tried?: (s: Skill) => boolean;   // has it been answered at all
 }
 export interface Block { skill: Skill; minutes: number }
 
-/** Degrees 20%, Neck 24%, Qualities 20%, Bass-or-Progressions 24%, Sing 12% (to Degrees until the mic is allowed). */
+/** Degrees 20%, Neck 24%, Qualities 20%, Bass or Progressions 24%, In your head 12% (every other day Sing, once the mic is allowed). */
 export function planSession(p: PlanInput): Block[] {
-  const useBass = p.bassLevel < 4 || p.dayIndex % 2 === 0;
-  const third: Skill = useBass ? 'bass' : 'progressions';
+  const even = p.dayIndex % 2 === 0;
+  const third: Skill = even ? 'bass' : 'progressions';
+  const inner: Skill = p.micAllowed && !even ? 'sing' : 'think';
   const shares: [Skill, number][] = [
-    ['degrees', 0.2 + (p.micAllowed ? 0 : 0.12)], ['neck', 0.24], ['qualities', 0.2], [third, 0.24],
+    ['degrees', 0.2], ['neck', 0.24], ['qualities', 0.2], [third, 0.24], [inner, 0.12],
   ];
-  if (p.micAllowed) shares.push(['sing', 0.12]);
   let blocks: Block[] = shares.map(([skill, s]) => ({ skill, minutes: Math.max(1, Math.round(p.minutes * s)) }));
   // fix rounding so the total is exact
   let diff = p.minutes - blocks.reduce((a, b) => a + b.minutes, 0);
@@ -35,5 +35,14 @@ export function planSession(p: PlanInput): Block[] {
     d.minutes -= give; weakest.minutes += give; need -= give;
   }
   blocks = blocks.filter((b) => b.minutes > 0);
-  return blocks;
+  // the set opens with the one thing to practise today
+  const first = openWith(blocks.map((b) => b.skill), p.mastery, p.tried);
+  return [...blocks.filter((b) => b.skill === first), ...blocks.filter((b) => b.skill !== first)];
+}
+
+/** The skill to open with: the weakest one tried so far. Something new only comes first once the rest is in decent shape. */
+export function openWith(skills: Skill[], mastery: Record<Skill, number>, tried: (s: Skill) => boolean = () => true): Skill {
+  const score = (s: Skill) => (tried(s) ? mastery[s] : 0.6);
+  if (!skills.some(tried)) return skills[0];
+  return [...skills].sort((a, b) => score(a) - score(b))[0];
 }

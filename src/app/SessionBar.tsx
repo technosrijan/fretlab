@@ -11,8 +11,8 @@ const clock = (ms: number) => {
 export function SessionBar() {
   const s = session.value;
   const [now, setNow] = useState(Date.now());
-  useEffect(() => { if (!s) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [!!s]);
-  if (!s) return null;
+  useEffect(() => { if (!s || s.away) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [!!s && !s.away]);
+  if (!s || s.away) return null;
   const left = blockRemainingMs(s, now);
   const last = s.idx + 1 >= s.blocks.length;
   const b = s.blocks[s.idx];

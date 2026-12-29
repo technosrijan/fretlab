@@ -1,5 +1,5 @@
 import type { Store } from '../store/db';
-import { type Item, applyOutcome, mastery, newItem, weight } from './items';
+import { type Item, type Standing, applyOutcome, mastery, newItem, standing, weight } from './items';
 import { SKILLS, type Skill, skillOf } from './skills';
 
 /** One shared model: every question in every module reports here. */
@@ -40,6 +40,9 @@ export class LearningModel {
   }
   /** True once any item of the skill has been answered; unseen skills show a dash rather than a made-up percentage. */
   practised(skill: Skill): boolean { for (const i of this.items.values()) if (i.skill === skill && i.n > 0) return true; return false; }
+  standing(skill: Skill): Standing { return standing([...this.items.values()].filter((i) => i.skill === skill)); }
+  /** The item missed most in a skill, once it has been asked three times. */
+  weakSpot(skill: Skill): Item | undefined { return this.weakest(skill, 99).find((i) => i.n >= 3); }
   allMastery(): Record<Skill, number> {
     return Object.fromEntries(SKILLS.map((s) => [s, this.masteryOf(s)])) as Record<Skill, number>;
   }
@@ -62,11 +65,14 @@ export class LearningModel {
     const ke = (await store.get('kv', 'keyExposure')) as Record<string, number> | undefined;
     if (ke) this.keyExposure = ke;
   }
+  /** Set while a backup is being put back, so nothing from this session lands on top of it. */
+  sealed = false;
   async save(store: Store) {
+    if (this.sealed) return;
     const ids = [...this.dirty]; this.dirty.clear();
     for (const id of ids) {
       if (id === '__keys') await store.put('kv', this.keyExposure, 'keyExposure');
-      else await store.put('items', this.items.get(id));
+      else { const it = this.items.get(id); if (it) await store.put('items', it); }
     }
   }
 }

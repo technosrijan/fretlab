@@ -49,7 +49,8 @@ export function sparkPoints(values: number[], w: number, h: number): string {
   return values.map((v, i) => `${((i / (values.length - 1)) * w).toFixed(1)},${(h - Math.max(0, Math.min(1, v)) * h).toFixed(1)}`).join(' ');
 }
 
-export function addToDay(days: DayRecord[], date: string, minutes: number): DayRecord {
+/** `sets` is 1 when a planned set ends, 0 while practice time is simply adding up. */
+export function addToDay(days: DayRecord[], date: string, minutes: number, sets = 1): DayRecord {
   const cur = days.find((d) => d.date === date);
-  return { date, minutes: Math.round(((cur?.minutes ?? 0) + minutes) * 10) / 10, sessions: (cur?.sessions ?? 0) + 1 };
+  return { date, minutes: Math.round(((cur?.minutes ?? 0) + minutes) * 10) / 10, sessions: (cur?.sessions ?? 0) + sets };
 }

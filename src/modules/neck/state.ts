@@ -20,3 +20,5 @@ export function setLevel(id: string, v: { current: number; unlocked: number }) {
 
 /** Set by the session runner to open a drill straight away. */
 export const neckLaunch = signal<{ drill: import('./drills').DrillId; level: number } | null>(null);
+/** True while a neck drill is on screen, so its time counts as practice. */
+export const neckDrilling = signal(false);

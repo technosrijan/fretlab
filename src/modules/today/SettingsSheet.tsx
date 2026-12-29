@@ -5,9 +5,10 @@ import { APP_VERSION } from '../../app/version';
 import { Field, Segmented, Toggle } from '../../ui/Controls';
 import { bankStatus } from '../../audio/banks';
 import { TONE_IDS, type ToneId } from '../../audio/instruments';
-import { DEFAULT_SETTINGS, settings } from '../../state/settings';
+import { settings } from '../../state/settings';
 import { backupFilename, exportAll, importAll, summarize, validateBackup } from '../../store/backup';
-import { flush, getStore, storeInfo } from '../../store/persist';
+import { flush, getStore, seal, storeInfo } from '../../store/persist';
+import { model } from '../../learn/model';
 import { startTour } from '../../app/Tour';
 
 const TONE_LABEL: Record<ToneId, string> = { piano: 'Piano', guitar: 'Guitar', pad: 'Pad', keys: 'Keys' };
@@ -29,7 +30,12 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const doExport = async () => {
     await flush();
     const b = await exportAll(getStore());
-    const url = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: 'application/json' }));
+    const file = new File([JSON.stringify(b)], backupFilename(), { type: 'application/json' });
+    // the share sheet can put it in Files, AirDrop or a message; a plain download is the way out where there is none
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; }
+    }
+    const url = URL.createObjectURL(file);
     const a = document.createElement('a'); a.href = url; a.download = backupFilename(); a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   };
@@ -38,7 +44,12 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
     try {
       const r = validateBackup(JSON.parse(await f.text()));
       if (!r.ok) { toast(r.error); return; }
-      setPending({ text: `Replace everything with this backup (${summarize(r.backup)})? This cannot be undone.`, run: async () => { await importAll(getStore(), r.backup); location.reload(); } });
+      setPending({ text: `Replace everything with this backup (${summarize(r.backup)})? What is here now will be gone.`, run: async () => {
+        await flush();
+        seal(true); model.sealed = true;
+        try { await importAll(getStore(), r.backup); location.reload(); }
+        catch { seal(false); model.sealed = false; setPending(null); toast('The backup could not be read in. Your own practice is unchanged.', 5000); }
+      } });
     } catch { toast('This file is not a FretLab backup.'); }
     (e.target as HTMLInputElement).value = '';
   };
@@ -66,7 +77,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
       <div class="caption" style="margin-top:var(--s4)">Practice</div>
       <Row label="Session length"><Segmented<'10' | '15' | '25' | '40'> label="Session length" value={String(s.sessionMinutes) as '25'} options={(['10', '15', '25', '40'] as const).map((m) => ({ id: m, label: m }))} onChange={(v) => set('sessionMinutes', Number(v) as 25)} /></Row>
       <Row label="Move on automatically" hint="After a correct answer."><Toggle label="Auto advance" on={s.autoAdvance} onChange={(v) => set('autoAdvance', v)} /></Row>
-      <Row label="New key every question"><Toggle label="New key every question" on={s.newKeyEveryQuestion} onChange={(v) => set('newKeyEveryQuestion', v)} /></Row>
+      <Row label="New key every question" hint="In Degrees, Bass, Progressions and In your head."><Toggle label="New key every question" on={s.newKeyEveryQuestion} onChange={(v) => set('newKeyEveryQuestion', v)} /></Row>
 
       <div class="caption" style="margin-top:var(--s4)">Help</div>
       <Row label="Guided tour" hint="A one-minute walk through every tab."><button class="btn small" id="take-tour" onClick={() => { onClose(); startTour(); }}>Take the tour</button></Row>
@@ -87,7 +98,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
       <div class="row">
         <button class="btn" id="reset" onClick={() => {
           if (!armedReset) { setArmedReset(true); return; }
-          void (async () => { const st = getStore(); for (const n of ['kv', 'items', 'snapshots', 'days', 'sessions', 'progressions'] as const) await st.clear(n); sg.value = { ...DEFAULT_SETTINGS }; location.reload(); })();
+          void (async () => { seal(true); model.sealed = true; const st = getStore(); for (const n of ['kv', 'items', 'snapshots', 'days', 'sessions', 'progressions'] as const) await st.clear(n); location.reload(); })();
         }}>{armedReset ? 'Tap again to erase all progress' : 'Reset all progress'}</button>
       </div>
 

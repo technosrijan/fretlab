@@ -25,6 +25,7 @@ import { History, MAX_SLOTS, changeKey, keyFromString, keyString, loadPreset, sl
 import { BpmSheet, EditorSheet, PaletteSheet, PresetsSheet, TypeSheet, listSaved } from './LabSheets';
 import { labClick, labDrone, labLoop, labPlayhead, playChordNow, playProgression, setDrone, stopProgression, syncDroneKey } from './playback';
 import { statusTag } from './tags';
+import { Sheet } from '../../app/Sheet';
 import { useLongPress } from './useLongPress';
 import { getStore } from '../../store/persist';
 import type { SavedProgression } from '../../store/schema';
@@ -32,7 +33,6 @@ import { train } from '../ear/handoff';
 
 type Snap = { key: Key; slots: Slot[] };
 const history = new History<Snap>();
-const FN_INK: Record<string, string> = { T: 'var(--ink)', PD: 'var(--cobalt)', D: 'var(--vermilion)', B: 'var(--ochre)', X: 'var(--crimson)' };
 
 const DEG = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'];
 const inKeyPcs = (k: Key) => new Set([...keyNotes(k), ...(k.mode === 'minor' ? keyNotes(k, 'harmonicMinor') : [])].map(pc));
@@ -182,12 +182,11 @@ export function LabScreen() {
             const a = analyses[i];
             const out = a.status === 'outside';
             const outline = a.outline;
-            const ink = out ? FN_INK.X : FN_INK[a.status === 'borrowed' ? 'B' : a.fn];
             return (
               <button key={i} data-slot={i} class={`slot ${sel === i ? 'sel' : ''} ${dragFrom === i ? 'lift' : ''} ${idxOver === i && dragFrom !== i ? 'target' : ''}`}
                 style={`width:${Math.max(64, 22 * sl.beats)}px;--sc:${noteColor(pc(sl.chord.root))}`} aria-label={`${display(sl.chord.root)} ${sl.chord.quality}, ${sl.beats} beats`}
                 onPointerDown={onDown(i)} onPointerMove={onMove} onPointerUp={onUp(i)} onPointerCancel={() => { drag.current = null; setDragFrom(-1); }} onContextMenu={(e) => e.preventDefault()}>
-                <span class={`bar ${out ? 'hatch' : ''}`} style={outline ? `background:none;border:1.5px solid ${ink}` : out ? '' : `background:${ink}`} />
+                <span class={`bar ${out ? 'hatch' : ''}`} style={outline ? 'background:none;border:1.5px solid var(--ink)' : out ? '' : 'background:var(--ink)'} />
                 {playhead === i && running && <span class="playhead" />}
                 <Numeral n={a.numeral} delta={s.delta} />
                 <span class="cn" style={playhead === i && running ? 'color:var(--signal)' : ''}><ChordName chord={sl.chord} delta={s.delta} /></span>
@@ -285,14 +284,11 @@ export function LabScreen() {
 function SaveSheet({ onSave, onClose }: { onSave: (n: string) => void; onClose: () => void }) {
   const [name, setName] = useState('');
   return (
-    <>
-      <div class="scrim" onClick={onClose} />
-      <section class="sheet" role="dialog" aria-modal="true"><div class="grabber" />
+    <Sheet onClose={onClose}>
         <h2 class="title" style="margin:0 0 var(--s3)">Save progression</h2>
         <input aria-label="Name" autofocus value={name} style="width:100%" onInput={(e) => setName((e.target as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === 'Enter' && name.trim()) onSave(name.trim()); }} />
         <div class="row" style="margin-top:var(--s4)"><button class="btn primary" disabled={!name.trim()} onClick={() => onSave(name.trim())}>Save</button></div>
-      </section>
-    </>
+    </Sheet>
   );
 }
 
@@ -302,11 +298,9 @@ function MenuSheet({ onAction, onClose, canUndo, canRedo, hasSlots }: { onAction
     ['save', 'Save', hasSlots], ['clear', 'Clear', hasSlots], ['neck', 'Show on neck', hasSlots], ['train', 'Train this', hasSlots],
   ];
   return (
-    <>
-      <div class="scrim" onClick={onClose} />
-      <section class="sheet" role="dialog" aria-modal="true"><div class="grabber" />
+    <Sheet onClose={onClose}>
+        <h2 class="title" style="margin:0 0 var(--s2)">Progression</h2>
         <ul class="list">{items.map(([id, label, on]) => <li key={id}><button class="tile" style="width:100%" id={`menu-${id}`} disabled={!on} onClick={() => onAction(id)}>{label}</button></li>)}</ul>
-      </section>
-    </>
+    </Sheet>
   );
 }
