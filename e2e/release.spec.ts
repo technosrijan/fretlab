@@ -16,29 +16,62 @@ async function with11(p: Page) {
   await p.getByRole('button', { name: 'Replace' }).click();
   await expect(p.locator('#today-why')).toContainText('4 right out of 9');
 }
-/** Nothing may stick out sideways, and text that carries meaning needs 4.5 to 1. */
-async function sane(p: Page, where: string) {
-  const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  expect(wide, `${where}: sideways scroll`).toBeLessThanOrEqual(0);
-  const small = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>('button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && !b.closest('.neckwrap') && (r.height < 28 || r.width < 28); }).map((b) => b.outerHTML.slice(0, 90)));
-  expect(small, `${where}: tiny buttons`).toEqual([]);
+/** What a person would see go wrong: sideways scroll, tiny buttons, cut-off or overlapping text, text too faint to read. */
+async function sane(p: Page, where: string, fits = false) {
+  const bad = await p.evaluate((fits) => {
+    const out: string[] = [];
+    const say = (e: Element) => `<${e.tagName.toLowerCase()} class="${e.getAttribute('class') ?? ''}"> "${(e.textContent ?? '').trim().slice(0, 40)}"`;
+    if (document.documentElement.scrollWidth > innerWidth) out.push(`sideways scroll by ${document.documentElement.scrollWidth - innerWidth}`);
+    const root = document.querySelector('.sheet') ?? document.querySelector('.shell')!;
+    const seen = (e: Element) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('.neckwrap, .bloom'); };
+    for (const b of root.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (seen(b) && (r.height < 28 || r.width < 28)) out.push(`tiny ${Math.round(r.width)}x${Math.round(r.height)} ${say(b)}`); }
+    // colours, through a canvas so oklch and color-mix come out as plain numbers
+    const cx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!;
+    const rgba = (c: string) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+    const over = (t: number[], u: number[]) => [0, 1, 2].map((i) => t[i] * t[3] + u[i] * (1 - t[3])).concat(1);
+    const under = (e: Element) => { const stack: number[][] = []; for (let x: Element | null = e; x; x = x.parentElement) { const c = rgba(getComputedStyle(x).backgroundColor); if (c[3] > 0) stack.push(c); if (c[3] >= 0.99) break; } return stack.reverse().reduce((a, c) => over(c, a), [255, 255, 255, 1]); };
+    const lum = (c: number[]) => { const f = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const texts: { e: Element; r: DOMRect }[] = [];
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const n = walk.currentNode, e = n.parentElement!;
+      if (!n.textContent!.trim() || !seen(e) || e.closest('svg, select, option')) continue;
+      const cs = getComputedStyle(e); if (cs.visibility === 'hidden') continue;
+      const range = document.createRange(); range.selectNodeContents(n); const r = range.getBoundingClientRect();
+      if (r.left < -1 || r.right > innerWidth + 1) { if (!e.closest('.timeline, .transport')) out.push(`runs off the side ${say(e)}`); }
+      if (!e.closest('.sup, .acc, .numeral')) texts.push({ e, r });
+      if (e.closest(':disabled, .dim')) continue;
+      const bg = under(e), fg = over(rgba(cs.color), bg), a = lum(fg), b = lum(bg), k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      const size = parseFloat(cs.fontSize), big = size >= 24 || (size >= 18.6 && Number(cs.fontWeight) >= 700);
+      if (k < (big ? 3 : 4.5)) out.push(`faint ${k.toFixed(2)} ${say(e)}`);
+    }
+    for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+      const a = texts[i], b = texts[j]; if (a.e.closest('.tabbar, .sessbar') || b.e.closest('.tabbar, .sessbar')) continue;
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      if (w > 3 && h > 5 && a.e !== b.e) out.push(`overlap ${say(a.e)} with ${say(b.e)}`);
+    }
+    if (fits) { const s = document.querySelector('.fstage')!; if (s.scrollHeight > s.clientHeight + 1) out.push(`needs ${s.scrollHeight - s.clientHeight}px of scrolling`); }
+    return [...new Set(out)];
+  }, fits);
+  expect(bad, where).toEqual([]);
 }
+const inView = async (p: Page, sel: string) => { const b = (await p.locator(sel).first().boundingBox())!, t = (await p.locator('.tabbar').boundingBox())!; expect(b.y, sel).toBeGreaterThanOrEqual(0); expect(b.y + b.height, `${sel} clears the tab bar`).toBeLessThanOrEqual(t.y); };
 
 test('first launch, then Today with nothing played', async ({ page }) => {
-  await page.goto('./'); await expect(page.locator('#first-begin')).toBeVisible(); await shot(page, '01-welcome');
+  await page.goto('./'); await expect(page.locator('#first-begin')).toBeVisible(); await shot(page, '01-welcome'); await sane(page, 'welcome');
   await page.locator('.sheetx').click(); await expect(page.locator('.pickname')).toHaveText('Degrees'); await shot(page, '02-today-new'); await sane(page, 'today');
 });
 
 test('a 1.1 backup comes in whole, and Today, Progress and Ear read from it', async ({ page }) => {
   await with11(page);
-  await expect(page.locator('.pickname')).toHaveText('Bass'); await shot(page, '03-today'); await sane(page, 'today');
+  await expect(page.locator('.pickname')).toHaveText('Bass'); await shot(page, '03-today'); await sane(page, 'today'); await inView(page, '#start-session');
   await page.locator('#open-progress').click(); await expect(page.locator('#mastery')).toContainText('Weakest bass note: the 4'); await shot(page, '04-progress'); await sane(page, 'progress');
   await page.locator('main').evaluate((m) => m.scrollTo(0, 9999)); await shot(page, '05-progress-days');
   await page.locator('#progress-back').click();
   await tab(page, 'Ear'); await shot(page, '06-ear'); await sane(page, 'ear');
   await page.locator('#ear-bass').click(); await expect(page.locator('#f-level')).toContainText('Level 3'); await shot(page, '07-bass-intro');
   await page.locator('.back').click(); await tab(page, 'Lab'); await shot(page, '08-lab'); await sane(page, 'lab');
-  await tab(page, 'Neck'); await shot(page, '09-neck');
+  await tab(page, 'Neck'); await shot(page, '09-neck'); await sane(page, 'neck');
 });
 
 test('In your head, start to answer, at every level', async ({ page }) => {
@@ -46,9 +79,9 @@ test('In your head, start to answer, at every level', async ({ page }) => {
   await tab(page, 'Ear'); await page.locator('#ear-think').click(); await shot(page, '10-think-intro'); await sane(page, 'think');
   await page.locator('#f-start').click();
   const stage = (s: string) => page.locator(`.think[data-stage=${s}]`);
-  await stage('think').waitFor({ timeout: 40_000 }); await shot(page, '11-think');
-  await stage('answer').waitFor({ timeout: 20_000 }); await shot(page, '12-think-answer');
-  await page.locator('[data-id=lower]').click(); await expect(page.locator('.minineck')).toBeVisible(); await shot(page, '13-think-done'); await sane(page, 'think done');
+  await stage('think').waitFor({ timeout: 40_000 }); await shot(page, '11-think'); await sane(page, 'thinking', true);
+  await stage('answer').waitFor({ timeout: 20_000 }); await shot(page, '12-think-answer'); await sane(page, 'answering', true); await inView(page, '[data-id=lower]');
+  await page.locator('[data-id=lower]').click(); await expect(page.locator('.minineck')).toBeVisible(); await shot(page, '13-think-done'); await sane(page, 'think done', true); await inView(page, '#f-next');
   for (const [lv, name] of [[3, 'chord'], [4, 'line']] as const) {
     await page.locator('#f-level').click(); await page.locator('.levelrow').nth(lv - 1).click();
     await page.locator('#f-start').click(); await stage('think').waitFor({ timeout: 40_000 }); await shot(page, `14-think-${name}`);
@@ -59,14 +92,14 @@ test('In your head, start to answer, at every level', async ({ page }) => {
 test('a round, a sheet with a close button, and a set that is waiting after a reload', async ({ page }) => {
   await with11(page);
   await page.locator('#start-session').click(); await page.locator('#f-start').click();
-  await page.locator('.eslots').waitFor({ timeout: 40_000 }); await shot(page, '16-bass-round'); await sane(page, 'round');
+  await page.locator('.eslots').waitFor({ timeout: 40_000 }); await shot(page, '16-bass-round'); await sane(page, 'round', true); await inView(page, '#f-submit');
   while (await page.locator('#f-submit').isDisabled()) await page.locator('.padkey').first().click();
   await page.locator('#f-submit').click(); await shot(page, '17-bass-answer');
-  await page.locator('#f-level').click(); await shot(page, '18-levels'); await page.locator('.sheetx').click(); await expect(page.locator('.sheet')).toHaveCount(0);
+  await page.locator('#f-level').click(); await shot(page, '18-levels'); await sane(page, 'levels'); await page.locator('.sheetx').click(); await expect(page.locator('.sheet')).toHaveCount(0);
   await page.waitForTimeout(600); await page.reload();
-  await expect(page.locator('#carry-on')).toBeVisible(); await shot(page, '19-today-waiting');
+  await expect(page.locator('#carry-on')).toBeVisible(); await shot(page, '19-today-waiting'); await sane(page, 'waiting');
   await page.locator('#carry-on').click(); await expect(page.locator('#sessbar')).toBeVisible();
-  await page.locator('#sess-end').click(); await expect(page.locator('#sess-done')).toContainText('Set done'); await shot(page, '20-set-done');
+  await page.locator('#sess-end').click(); await expect(page.locator('#sess-done')).toContainText('Set done'); await shot(page, '20-set-done'); await sane(page, 'set done');
 });
 
 test('settings close from the button, and the tour finds every stop', async ({ page }) => {
