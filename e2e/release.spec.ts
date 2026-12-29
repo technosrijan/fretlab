@@ -79,7 +79,7 @@ test('a 1.1 backup comes in whole, and Today, Progress and Ear read from it', as
   await page.locator('#progress-back').click();
   await tab(page, 'Ear'); await shot(page, '06-ear'); await sane(page, 'ear'); await filled(page); await inView(page, '#ear-bass'); await page.locator('.hear').nth(2).click();
   await page.locator('#ear-bass').click(); await expect(page.locator('#f-level')).toContainText('Level 3'); await shot(page, '07-bass-intro'); await sane(page, 'bass intro'); await filled(page); await inView(page, '#f-start'); if (await page.locator('#f-check').count()) await inView(page, '#f-check'); await page.locator('.tone-disc').last().click();
-  for (const id of ['progressions', 'degrees', 'qualities', 'sing']) { await page.locator('.back').click(); await page.locator(`#ear-${id}`).click(); await page.waitForTimeout(300); if (await page.locator('.sheetx').count()) await page.locator('.sheetx').click(); await shot(page, `07-${id}`); await sane(page, id); }
+  for (const id of ['progressions', 'degrees', 'qualities', 'sing']) { await page.locator('.back').click(); await page.locator(`#ear-${id}`).click(); await page.waitForTimeout(300); if (await page.locator('.sheetx').count()) { await page.locator('.sheetx').click(); await expect(page.locator('.sheet')).toHaveCount(0); } await shot(page, `07-${id}`); await sane(page, id); }
   await page.locator('.back').click(); await tab(page, 'Lab'); await shot(page, '08-lab'); await sane(page, 'lab');
   await tab(page, 'Neck'); await shot(page, '09-neck'); await sane(page, 'neck');
 });

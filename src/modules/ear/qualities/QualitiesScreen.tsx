@@ -308,7 +308,7 @@ export function QualitiesScreen({ onBack }: { onBack: () => void }) {
         </div>
       </div>
 
-      {sheet === 'welcome' && <WelcomeSheet startText={startText} onStart={() => { patchQ((x) => ({ ...x, welcomed: true })); startCareer(Math.min(d.last.level, d.unlocked)); }} onPractice={() => { patchQ((x) => ({ ...x, welcomed: true })); setSheet('library'); }} />}
+      {sheet === 'welcome' && <WelcomeSheet startText={startText} onClose={() => setSheet(null)} onStart={() => { patchQ((x) => ({ ...x, welcomed: true })); startCareer(Math.min(d.last.level, d.unlocked)); }} onPractice={() => { patchQ((x) => ({ ...x, welcomed: true })); setSheet('library'); }} />}
       {sheet === 'career' && <CareerSheet d={d} current={g.mode === 'career' && g.started ? g.level : null} onPick={startCareer} onClose={() => setSheet(null)} />}
       {sheet === 'library' && <LibrarySheet d={d} current={g.mode === 'practice' && g.started ? g.stackId : null}
         onStack={(id) => { const p = PRESETS.find((x) => x.id === id)!; startPractice(p.id, p.pool); }}
