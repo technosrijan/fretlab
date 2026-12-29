@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs';
 import { type Page, expect, test } from '@playwright/test';
 
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(450); await p.screenshot({ path: `shots/${test.info().project.name}-${name}.png` }); };
+/** The parts of an iPhone 15 that the test browser leaves out: the status bar and the home bar. */
+const asPhone = (p: Page) => p.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.documentElement.style.setProperty('--safe-t', '59px'); document.documentElement.style.setProperty('--safe-b', '34px'); }));
+test.beforeEach(({ page }) => asPhone(page));
 const tab = (p: Page, name: string) => p.locator('.tab', { hasText: name }).click();
 const day = (back: number) => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** Bring in a backup made by FretLab 1.1, the way a person would: Settings, Import, Replace. */
@@ -37,7 +40,9 @@ async function sane(p: Page, where: string, fits = false) {
       const n = walk.currentNode, e = n.parentElement!;
       if (!n.textContent!.trim() || !seen(e) || e.closest('svg, select, option')) continue;
       const cs = getComputedStyle(e); if (cs.visibility === 'hidden') continue;
-      const range = document.createRange(); range.selectNodeContents(n); const r = range.getBoundingClientRect();
+      const range = document.createRange(); range.selectNodeContents(n); let r = range.getBoundingClientRect();
+      const box = e.closest('.screen, .sheet')?.getBoundingClientRect(); if (box && (r.bottom < box.top + 1 || r.top > box.bottom - 1)) continue;   // scrolled out of sight
+      if (box) { const t = Math.max(r.top, box.top), b = Math.min(r.bottom, box.bottom); r = new DOMRect(r.x, t, r.width, b - t); }
       if (r.left < -1 || r.right > innerWidth + 1) { if (!e.closest('.timeline, .transport')) out.push(`runs off the side ${say(e)}`); }
       if (!e.closest('.sup, .acc, .numeral')) texts.push({ e, r });
       if (e.closest(':disabled, .dim')) continue;
@@ -50,11 +55,16 @@ async function sane(p: Page, where: string, fits = false) {
       const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
       if (w > 3 && h > 5 && !a.e.contains(b.e) && !b.e.contains(a.e)) out.push(`overlap ${say(a.e)} with ${say(b.e)}`);
     }
+    // the day's colour belongs to the page and to pressed controls, never to a strip inside a sheet
+    const day = String(rgba(getComputedStyle(document.documentElement).getPropertyValue('--field')));
+    for (const e of root.matches('.sheet') ? root.querySelectorAll('*:not(button, button *)') : []) if (seen(e) && String(rgba(getComputedStyle(e).backgroundColor)) === day) out.push(`painted ${say(e)}`);
     if (fits) { const s = document.querySelector('.fstage')!; if (s.scrollHeight > s.clientHeight + 1) out.push(`needs ${s.scrollHeight - s.clientHeight}px of scrolling`); }
     return [...new Set(out)];
   }, fits);
-  expect(bad, where).toEqual([]);
+  expect.soft(bad, where).toEqual([]);
 }
+/** The day's colour starts at the very top of the glass, and the words on it start below the status bar. */
+const filled = async (p: Page) => { const f = await p.locator('.topfield').evaluate((e) => { const r = e.getBoundingClientRect(), t = e.querySelector('h1, .back')!.getBoundingClientRect(); return { top: r.top, left: r.left, wide: r.width === innerWidth, text: t.top }; }); expect(f).toMatchObject({ top: 0, left: 0, wide: true }); expect(f.text).toBeGreaterThanOrEqual(59); };
 const inView = async (p: Page, sel: string) => { const b = (await p.locator(sel).first().boundingBox())!, t = (await p.locator('.tabbar').boundingBox())!; expect(b.y, sel).toBeGreaterThanOrEqual(0); expect(b.y + b.height, `${sel} clears the tab bar`).toBeLessThanOrEqual(t.y); };
 
 test('first launch, then Today with nothing played', async ({ page }) => {
@@ -65,18 +75,21 @@ test('first launch, then Today with nothing played', async ({ page }) => {
 test('a 1.1 backup comes in whole, and Today, Progress and Ear read from it', async ({ page }) => {
   await with11(page);
   await expect(page.locator('.pickname')).toHaveText('Bass'); await shot(page, '03-today'); await sane(page, 'today'); await inView(page, '#start-session');
-  await page.locator('#open-progress').click(); await expect(page.locator('#mastery')).toContainText('Weakest bass note: the 4'); await shot(page, '04-progress'); await sane(page, 'progress');
-  await page.locator('main').evaluate((m) => m.scrollTo(0, 9999)); await shot(page, '05-progress-days');
+  await expect(page.locator('.fieldtitle')).toHaveText(/^\w+day in [A-G][♯♭]?$/); await filled(page);
+  await page.locator('main').evaluate((m) => m.scrollTo(0, 9999)); await shot(page, '03b-today-below'); await sane(page, 'today below'); await inView(page, '#open-progress');
+  await page.locator('#open-progress').click(); await expect(page.locator('#mastery')).toContainText('Weakest bass note: the 4'); await expect(page.locator('#known button')).toHaveCount(7); await shot(page, '04-progress'); await sane(page, 'progress'); await filled(page);
+  await page.locator('main').evaluate((m) => m.scrollTo(0, 9999)); await shot(page, '05-progress-days'); await sane(page, 'progress below'); expect(await page.locator('#cal i.p').count()).toBe(8);
   await page.locator('#progress-back').click();
-  await tab(page, 'Ear'); await shot(page, '06-ear'); await sane(page, 'ear');
-  await page.locator('#ear-bass').click(); await expect(page.locator('#f-level')).toContainText('Level 3'); await shot(page, '07-bass-intro');
+  await tab(page, 'Ear'); await shot(page, '06-ear'); await sane(page, 'ear'); await filled(page); await inView(page, '#ear-bass'); await page.locator('.hear').nth(2).click();
+  await page.locator('#ear-bass').click(); await expect(page.locator('#f-level')).toContainText('Level 3'); await shot(page, '07-bass-intro'); await sane(page, 'bass intro'); await filled(page); await inView(page, '#f-start'); if (await page.locator('#f-check').count()) await inView(page, '#f-check'); await page.locator('.tone-disc').last().click();
+  for (const id of ['progressions', 'degrees', 'qualities', 'sing']) { await page.locator('.back').click(); await page.locator(`#ear-${id}`).click(); await page.waitForTimeout(300); if (await page.locator('.sheetx').count()) { await page.locator('.sheetx').click(); await expect(page.locator('.sheet')).toHaveCount(0); } await shot(page, `07-${id}`); await sane(page, id); }
   await page.locator('.back').click(); await tab(page, 'Lab'); await shot(page, '08-lab'); await sane(page, 'lab');
   await tab(page, 'Neck'); await shot(page, '09-neck'); await sane(page, 'neck');
 });
 
 test('In your head, start to answer, at every level', async ({ page }) => {
   await with11(page);
-  await tab(page, 'Ear'); await page.locator('#ear-think').click(); await shot(page, '10-think-intro'); await sane(page, 'think');
+  await tab(page, 'Ear'); await page.locator('#ear-think').click(); await shot(page, '10-think-intro'); await sane(page, 'think'); await filled(page); await inView(page, '#f-start');
   await page.locator('#f-start').click();
   const stage = (s: string) => page.locator(`.think[data-stage=${s}]`);
   await stage('think').waitFor({ timeout: 40_000 }); await shot(page, '11-think'); await sane(page, 'thinking', true);
@@ -100,6 +113,18 @@ test('a round, a sheet with a close button, and a set that is waiting after a re
   await expect(page.locator('#carry-on')).toBeVisible(); await shot(page, '19-today-waiting'); await sane(page, 'waiting');
   await page.locator('#carry-on').click(); await expect(page.locator('#sessbar')).toBeVisible();
   await page.locator('#sess-end').click(); await expect(page.locator('#sess-done')).toContainText('Set done'); await shot(page, '20-set-done'); await sane(page, 'set done');
+});
+
+test("Settings and every sheet in Lab stay plain", async ({ page }) => {
+  await with11(page);
+  await page.locator('#open-settings').click(); await sane(page, 'settings'); await page.locator('.sheetx').click();
+  await tab(page, 'Lab');
+  if (!(await page.locator('.timeline .slot:not(.add)').count())) await page.locator('.slot.add').click();
+  if (!(await page.locator('#edit-chord').isVisible())) await page.locator('.timeline .slot:not(.add)').first().click();
+  for (const [id, name] of [['edit-chord', 'edit chord'], ['lab-key', 'key'], ['open-palette', 'borrow'], ['bpm', 'tempo'], ['lab-menu', 'menu']]) {
+    await page.locator(`#${id}`).click(); await expect(page.locator('.sheet')).toBeVisible(); await shot(page, `25-lab-${id}`); await sane(page, `lab ${name}`);
+    await page.locator('.sheetx').click(); await expect(page.locator('.sheet')).toHaveCount(0);
+  }
 });
 
 test('settings close from the button, and the tour finds every stop', async ({ page }) => {

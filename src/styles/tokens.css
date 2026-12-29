@@ -50,5 +50,12 @@
   --teal: oklch(.55 .11 200); --plum: oklch(.5 .16 315); --moss: oklch(.5 .13 145); --crimson: oklch(.52 .2 20);
 }
 
-/* A colour always means a note. Today and Ear show no key, so their buttons and marks are plain ink. */
+/* The day's home note, as a flat field with dark words on it. The same in both themes: it is the note, not the paper. */
+:root { --hh: 85; --field: oklch(.79 .15 var(--hh)); --on-field: oklch(.2 .04 285); --field-rule: oklch(.2 .04 285 / .28); }
+/* Today and Ear are flat colour, so no glow. */
+:root[data-tint='day'] { --glow: transparent; --glow-2: transparent; }
+/* On paper, the notes on these screens are a step brighter than on Lab and Neck, where thin lines need the depth. */
+:root[data-tint='day'][data-theme='maple'] { --nl: .72; }
+@media (prefers-color-scheme: light) { :root[data-tint='day']:not([data-theme='ebony']) { --nl: .72; } }
+/* A colour always means a note. An exercise with no key has no note to show, so its buttons and marks are plain ink. */
 :root[data-tint='ink'] { --accent: var(--ink); --signal: var(--ink); --on-signal: var(--ground); --glow: transparent; --glow-2: transparent; }
