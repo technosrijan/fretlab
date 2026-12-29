@@ -48,7 +48,7 @@ async function sane(p: Page, where: string, fits = false) {
     for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
       const a = texts[i], b = texts[j]; if (a.e.closest('.tabbar, .sessbar') || b.e.closest('.tabbar, .sessbar')) continue;
       const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-      if (w > 3 && h > 5 && a.e !== b.e) out.push(`overlap ${say(a.e)} with ${say(b.e)}`);
+      if (w > 3 && h > 5 && !a.e.contains(b.e) && !b.e.contains(a.e)) out.push(`overlap ${say(a.e)} with ${say(b.e)}`);
     }
     if (fits) { const s = document.querySelector('.fstage')!; if (s.scrollHeight > s.clientHeight + 1) out.push(`needs ${s.scrollHeight - s.clientHeight}px of scrolling`); }
     return [...new Set(out)];

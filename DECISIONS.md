@@ -106,3 +106,17 @@
 - Kept from ChordLab: a slight roll on block chords, replaying the question on the tap that revives sound, remembering the custom stack, carrying on when a sheet closes.
 - `src/truth.test.ts` compares the notes played with the answer for every level, key, chord type and drill. `src/app.truth.test.ts` covers launch loading, stuck rounds and mic order.
 - ChordLab's page is replaced by `public/legacy/`, whose worker removes only the `chordlab-*` caches and then itself. Old scores in the browser's storage are left alone.
+
+## 1.2.0 · Practice that counts, and practice without a guitar (2026-12-29)
+Release 1 of the 1.2 plan. To go back: `3717c77` (1.1.0). The stored data keeps schema 1, so 1.1 can read it; it ignores the `think:*` items, the `ear:think` level and the `activeSession` key.
+- **In your head** (`think.ts`, `ThinkScreen.tsx`, item ids `think:3`, `think:V7`, `think:line`). Cadence, home note, silence, then the sound. Levels 1 and 2 compare a note (lower, that's it, higher, a third each); level 3 a chord (that's it or not); level 4 a four-note bass line with one note changed. "Think 1" is the octave above, because the home note itself was just heard. Chords have two answers, so that level asks for nine of ten. Every clock runs on the audio clock, so an interruption pauses the question too. A question whose time runs out is a miss; one covered by a sheet is asked again.
+- **Time.** `ActiveClock` adds up gaps between taps and answers of up to 60 s, in any exercise or neck drill, once something has been answered. A set no longer logs wall-clock time. A running set is saved as `activeSession`; if iOS closes the app it waits on Today until midnight.
+- **Passing** is judged on notes or chords named (80%), not on perfect lines. A dot is half filled when at least half the line was right.
+- **Find my level**: ten questions that climb by two until the first miss, then move by one. It opens levels and never closes one. Guessing lands above level 2 about one time in eight, which costs nothing.
+- **Weak spots.** Bass and Progressions now pick by the same ids they report. Before, Bass picked `prog:*` and reported `bass:*`, so misses never came back.
+- **Percentages** need ten answers. The planner still reads unseen items as 0.5.
+- **The plan**: Bass and Progressions take turns from day one, In your head takes the 12% that went to Degrees without a mic, and the set opens on the weakest skill. The reason on Today only quotes stored counts.
+- **Backups**: entries are checked before anything is cleared, a failed import is rolled back, and nothing else can write while one is read in. Export uses the share sheet where there is one.
+- **Colour always means a note.** Today and Ear have no key, so `data-tint="ink"` makes their controls plain ink. Lab and Neck keep the home note's colour. Chord functions, skills and calendar days are ink. Qualities keeps its five family colours. In the light theme the accent went from L .62 to .50, because white on it read at 3.0 to 3.8 to 1; it is now at least 4.9.
+- The neck's string animation sleeps until a note wakes it. Before, it redrew every frame while the neck was on screen.
+- Playwright is a development dependency for `npm run screens`. It never ships.
