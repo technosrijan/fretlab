@@ -201,30 +201,6 @@ describe('Today', () => {
   });
 });
 
-describe('the day\'s home note', () => {
-  it('names Today and Ear, and the first question of an exercise is in that key', async () => {
-    const { home, homeName, day, weekday } = await import('./learn/home'); const { pc } = await import('./theory/pitch');
-    const { TodayScreen } = await import('./modules/today/TodayScreen'); await show(TodayScreen as never);
-    expect($('.fieldtitle').textContent).toBe(`${weekday(day.value)} in ${homeName(home())}`);
-    render(null, root); earModule.value = null;
-    const { EarScreen } = await import('./modules/ear/EarScreen'); await show(EarScreen as never);
-    expect($('.fieldtitle').textContent).toBe(`Ear, in ${homeName(home())}`); expect(root.querySelectorAll('.hear').length).toBe(6);
-    render(null, root);
-    const notes: number[][] = []; vi.spyOn(audio, 'scheduleNotes').mockImplementation((n) => { notes.push(n.map((x) => x.midi)); return { onset: 0, total: 0.1, tone: 'guitar' }; });
-    const { DegreesScreen } = await import('./modules/ear/functional/DegreesScreen'); await show(DegreesScreen as never, { onBack() {} });
-    $('.tone-disc').dispatchEvent(new MouseEvent('click', { bubbles: true })); expect(notes.length).toBe(1); notes.length = 0;
-    $('#f-start').click(); await wait(60);
-    expect(Math.min(...notes[3]) % 12).toBe(pc(home().tonic));          // the cadence comes to rest on the day's note
-  });
-  it('fills a note\'s column only after ten answers, wherever they were given', async () => {
-    const { ProgressScreen, noteStanding } = await import('./modules/today/ProgressScreen');
-    for (let i = 0; i < 5; i++) { model.report('degree:4', true); model.report('bass:4', true); }
-    expect(noteStanding('4').n).toBeGreaterThanOrEqual(10);
-    await show(ProgressScreen as never, { onBack() {} });
-    expect([...root.querySelectorAll('#known button')][3].textContent).toMatch(/^\d+%4$/); expect([...root.querySelectorAll('#known button')][6].textContent).toBe('7');
-  });
-});
-
 describe('In your head, on screen', () => {
   it('stays shut until the note sounds, plays what it says, then times out as a miss', async () => {
     let now = 0; Object.defineProperty(audio, 'now', { get: () => now, configurable: true });

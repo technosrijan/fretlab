@@ -1,5 +1,4 @@
-import { computed, effect, signal } from '@preact/signals';
-import { home } from '../learn/home';
+import { computed, effect } from '@preact/signals';
 import { pc } from '../theory/pitch';
 import { labKey } from '../state/lab';
 import { neckKey } from '../modules/neck/state';
@@ -20,17 +19,13 @@ export function canvasNoteColor(): (p: number, alpha?: number) => string {
 /** Text that sits on a note colour. */
 export const ON_NOTE = 'oklch(.2 .04 285)';
 
-/** What Ear is asking in: the key of the question, 'none' in an exercise without one, or null for the day's own key. */
-export const earKey = signal<number | 'none' | null>(null);
-/** A colour always means a note. Lab and Neck take the colour of their key's home note, and so does an ear round.
- *  Everything else on Today and Ear takes the day's home note. An exercise without a key keeps plain ink controls. */
-const tintPc = computed(() => (tab.value === 'neck' ? pc(neckKey.value.tonic) : tab.value === 'lab' ? pc(labKey.value.tonic)
-  : tab.value === 'ear' && earKey.value === 'none' ? null : tab.value === 'ear' && typeof earKey.value === 'number' ? earKey.value : pc(home().tonic)));
+/** A colour always means a note. Lab and Neck show a key, so their controls take the colour of its home note.
+ *  Today and Ear have no key of their own: there the controls are plain ink (see data-tint in tokens.css). */
+const tintPc = computed(() => (tab.value === 'neck' ? pc(neckKey.value.tonic) : tab.value === 'lab' ? pc(labKey.value.tonic) : null));
 export function startKeyTint() {
   return effect(() => {
     const root = document.documentElement, p = tintPc.value;
-    root.dataset.tint = p === null ? 'ink' : tab.value === 'lab' || tab.value === 'neck' ? 'note' : 'day';
-    root.style.setProperty('--hh', String(noteHue(pc(home().tonic))));
+    root.dataset.tint = p === null ? 'ink' : 'note';
     if (p !== null) root.style.setProperty('--h', String(noteHue(p)));
   });
 }

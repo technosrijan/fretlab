@@ -16,9 +16,9 @@ function Beads({ pool, fresh = [] }: { pool: string[]; fresh?: string[] }) {
   return <span class="beads">{pool.map((id) => <span key={id} class={fresh.includes(id) ? 'fresh' : ''}><i style={`background:${ink(id)}`} />{BY[id].name}</span>)}</span>;
 }
 
-export function WelcomeSheet({ startText, onStart, onPractice, onClose }: { startText: string; onStart: () => void; onPractice: () => void; onClose: () => void }) {
+export function WelcomeSheet({ startText, onStart, onPractice }: { startText: string; onStart: () => void; onPractice: () => void }) {
   return (
-    <Sheet onClose={onClose}>
+    <Sheet onClose={() => {}}>
       <h2 class="title" style="margin:0 0 var(--s3)">Qualities</h2>
       <p style="margin:0 0 var(--s3)">Train your ear to hear chord quality: maj7 against min7, suspensions, diminished, 9ths, 13ths, on real piano and guitar recordings. The root moves every question, so you learn the colour, not the pitch.</p>
       <Legend />

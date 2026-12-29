@@ -1,8 +1,5 @@
 import { Header } from '../../app/Header';
-import { useEffect } from 'preact/hooks';
-import { home, homeName } from '../../learn/home';
-import { earKey } from '../../ui/palette';
-import { Score } from '../../ui/motif/Score';
+import { Icon } from '../../ui/icons';
 import { model } from '../../learn/model';
 import { type EarModule, earModule } from './route';
 import { BassScreen } from './functional/BassScreen';
@@ -12,17 +9,18 @@ import { ProgressionsScreen } from './functional/ProgressionsScreen';
 import { SingScreen } from '../sing/SingScreen';
 import { QualitiesScreen } from './qualities/QualitiesScreen';
 
-const MODULES: { id: EarModule; title: string }[] = [
-  { id: 'degrees', title: 'Degrees' }, { id: 'think', title: 'In your head' }, { id: 'progressions', title: 'Progressions' },
-  { id: 'qualities', title: 'Qualities' }, { id: 'sing', title: 'Sing' }, { id: 'bass', title: 'Bass' },
+const MODULES: { id: EarModule; title: string; blurb: string; skill: EarModule }[] = [
+  { id: 'degrees', title: 'Degrees', blurb: 'Name a note by its pull toward home, in any key.', skill: 'degrees' },
+  { id: 'think', title: 'In your head', blurb: 'Hear a note in silence, then check it. No guitar, no mic.', skill: 'think' },
+  { id: 'bass', title: 'Bass', blurb: 'Follow the root movement under a progression.', skill: 'bass' },
+  { id: 'progressions', title: 'Progressions', blurb: 'Name every chord as a numeral.', skill: 'progressions' },
+  { id: 'qualities', title: 'Qualities', blurb: 'Hear the colour of a chord: maj7, min7, sus, diminished, 9ths and 13ths.', skill: 'qualities' },
+  { id: 'sing', title: 'Sing', blurb: 'Sing a degree, a chord tone or a bass note and see how close you land.', skill: 'sing' },
 ];
 
 export function EarScreen() {
   const back = () => (earModule.value = null);
-  const at = earModule.value;
-  // Qualities and Sing's voice drills have no key to colour, so their controls stay plain
-  useEffect(() => { earKey.value = at === 'qualities' ? 'none' : null; return () => { earKey.value = null; }; }, [at]);
-  switch (at) {
+  switch (earModule.value) {
     case 'degrees': return <DegreesScreen onBack={back} />;
     case 'think': return <ThinkScreen onBack={back} />;
     case 'bass': return <BassScreen onBack={back} />;
@@ -30,20 +28,20 @@ export function EarScreen() {
     case 'qualities': return <QualitiesScreen onBack={back} />;
     case 'sing': return <SingScreen onBack={back} />;
   }
-  const k = home();
   return (
     <>
-      <Header field title={`Ear, in ${homeName(k)}`} />
-      <main class="screen ears">
-        <ul class="rows">
+      <Header title="Ear" />
+      <main class="screen">
+        <ul class="rows ears">
           {MODULES.map((m) => {
-            const st = model.standing(m.id);
+            const st = model.standing(m.skill);
             return (
               <li key={m.id}>
-                <button class="open" id={`ear-${m.id}`} onClick={() => (earModule.value = m.id)}>
-                  <b>{m.title}</b><em>{st.pct !== null ? `${st.pct}% right` : st.n ? 'Just started' : 'Not tried yet'}</em>
+                <button class="rowbtn" id={`ear-${m.id}`} onClick={() => (earModule.value = m.id)}>
+                  <span class="t"><b>{m.title}</b><em>{m.blurb}</em></span>
+                  <span class="m">{st.pct !== null ? `${st.pct}%` : st.n ? 'Just started' : 'New'}</span>
+                  <Icon name="chevron" size={18} />
                 </button>
-                <Score skill={m.id} k={k} play />
               </li>
             );
           })}
