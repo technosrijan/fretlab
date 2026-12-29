@@ -29,7 +29,7 @@ export function ProgressScreen({ onBack }: { onBack: () => void }) {
   const notes = NOTES.map((d) => ({ d, st: noteStanding(d), dot: degreeDot(d, home()) }));
   return (
     <>
-      <div class="wash topfield exband">
+      <div class="field topfield exband">
         <div class="row between exhead"><button class="back" id="progress-back" onClick={onBack}><Icon name="back" /> Today</button></div>
         <h1 class="pickname">Progress</h1>
       </div>

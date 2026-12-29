@@ -66,7 +66,7 @@ export function SingScreen({ onBack }: { onBack: () => void }) {
   if (ex && ms === 'live') return <Runner ex={ex} onExit={leave} onSummary={setSummary} summary={summary} setSummary={setSummary} />;
   return (
     <div class="qscreen">
-      <div class="wash topfield exband">
+      <div class="field topfield exband">
         <div class="row between exhead"><button class="back" onClick={onBack}><Icon name="back" /> Ear</button></div>
         <h2 class="pickname">Sing</h2>
       </div>

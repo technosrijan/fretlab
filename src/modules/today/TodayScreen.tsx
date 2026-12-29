@@ -40,7 +40,7 @@ export function TodayScreen() {
         <button class="iconbtn" id="open-settings" aria-label="Settings" onClick={() => setSheet(true)}><Icon name="settings" /></button>
       </Header>
       <main class="screen today fielded">
-        <section class="wash pick" id="today-pick">
+        <section class="field pick" id="today-pick">
           {updateReady.value && (
             <div class="notice" role="status" id="update-note">
               <span>A new version of FretLab is ready.</span>

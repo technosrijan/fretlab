@@ -181,7 +181,7 @@ export function FunctionalEar<Q>({ spec, onBack }: { spec: Spec<Q>; onBack: () =
   return (
     <div class="qscreen functional">
       {!asking ? (
-        <div class="wash topfield exstart">
+        <div class="field topfield exstart">
           {head}
           <Climb tall hero={heroOf(spec.id, model.weakSpot(spec.id), home())} />
           <div class="fintro">
