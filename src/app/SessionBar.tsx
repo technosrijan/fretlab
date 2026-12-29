@@ -13,7 +13,7 @@ export function SessionBar() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { if (!s || s.away) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [!!s && !s.away]);
   if (!s || s.away) return null;
-  const left = blockRemainingMs(s, now);
+  const left = blockRemainingMs(s, Math.max(now, s.blockStart));   // the last tick can be older than the block
   const last = s.idx + 1 >= s.blocks.length;
   const b = s.blocks[s.idx];
   return (

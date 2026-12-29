@@ -6,7 +6,7 @@ Live at **https://technosrijan.github.io/fretlab/**. Open it in Safari on the iP
 The original ChordLab ear trainer was retired in 1.1.0: its training lives in Ear, Qualities. Its code is at commit
 `0ca4260`, in the history of `main`, and https://technosrijan.github.io/fretlab/legacy/ shows a short goodbye page that clears the old offline copy.
 
-Version 1.2.1. Every push to `main` runs `.github/workflows/pages.yml`: tests, build (base path `/fretlab/`), the screens
+Version 1.2.2. Every push to `main` runs `.github/workflows/pages.yml`: tests, build (base path `/fretlab/`), the screens
 in Safari's engine at iPhone 15 size, then deploy to GitHub Pages. Pushes to `claude/**` run the same checks without deploying.
 
 ```

@@ -82,6 +82,12 @@ describe('a set survives iOS closing the app', () => {
     expect(S.blockRemainingMs(S.session.value!, later + 60_000)).toBe(120_000);
     expect(S.session.value!.blocks[0]).toMatchObject({ n: 1, c: 1 });
   });
+  it('the clock of a new block never shows more than the block', async () => {
+    vi.useFakeTimers({ now: T0, toFake: ['Date'] });
+    const { SessionBar } = await import('./app/SessionBar'); await show(SessionBar as never);
+    vi.setSystemTime(T0 + 90_000); S.startSession([{ skill: 'bass', minutes: 11 }]); await wait();
+    expect($('#sessbar').textContent).toContain('11:00 left');
+  });
   it('yesterday\'s set is closed instead', async () => {
     vi.useFakeTimers({ now: T0, toFake: ['Date'] });
     S.startSession([{ skill: 'bass', minutes: 5 }]); model.report('bass:1', true); S.pausePractice();

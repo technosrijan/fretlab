@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { audio } from '../../../audio/engine';
 import { audioSick } from '../../../audio/state';
+import { toMidi } from '../../../guitar/fretboard';
 import { TUNING } from '../../../guitar/tuning';
 import { model } from '../../../learn/model';
 import { settings } from '../../../state/settings';
@@ -53,8 +54,7 @@ export function explain(q: ThinkQuestion): string {
 
 export function dotsFor(q: ThinkQuestion): { base: number; dots: Dot[] } | null {
   if (q.kind === 'chord') {
-    const v = specsFor(earVoicings([q.chord])[0]);
-    const dots = v.map((n) => ({ string: n.string!, fret: n.midi - TUNING[n.string!], label: '', pc: n.midi % 12 }));
+    const dots = toMidi(earVoicings([q.chord])[0]).map((n) => ({ string: n.string, fret: n.fret, label: n.interval.replace('R', '1'), pc: n.midi % 12 }));
     const fretted = dots.map((d) => d.fret).filter((f) => f > 0);
     return { base: Math.min(...fretted), dots };
   }
@@ -79,7 +79,7 @@ function Answer({ q, done, held, again, onResult }: AnswerProps<ThinkQuestion>) 
     const res: Result = {
       ok: right, items,
       hero: q.kind === 'note' ? q.degree : q.kind === 'chord' ? num(q, q.token) : q.degrees.join(' '),
-      text: id === null ? <>Time ran out. {explain(q)}</> : q.kind === 'chord' && q.answer === 'other' ? <>It was {num(q, q.heardToken)}, not {num(q, q.token)}.</> : explain(q),
+      text: <>{id === null ? 'Time ran out. ' : ''}{q.kind === 'chord' && q.answer === 'other' ? <>It was {num(q, q.heardToken)}, not {num(q, q.token)}.</> : explain(q)}</>,
       playPicked: (at) => sound(q, at), playCorrect: (at) => thought(q, at), resolution: (at) => thought(q, at),
     };
     onResult(res);

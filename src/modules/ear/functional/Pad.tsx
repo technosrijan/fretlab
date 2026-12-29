@@ -8,7 +8,7 @@ export function SlotRow({ slots, active, playhead, onSelect }: { slots: SlotView
       {slots.map((s, i) => (
         <button key={i} class={`eslot ${s.state} ${active === i ? 'active' : ''}`} disabled={!onSelect} onClick={() => onSelect?.(i)} aria-label={`Slot ${i + 1}`}>
           {playhead === i && <span class="playhead" />}
-          <span class="lbl">{s.label ?? <span class="hint" style="margin:0">{i + 1}</span>}</span>
+          <span class="lbl">{s.label ?? <span class="hint" style="margin:0">{['1st', '2nd', '3rd'][i] ?? `${i + 1}th`}</span>}</span>
           {s.state === 'bad' && s.correct && <span class="cor">{s.correct}</span>}
           {s.state === 'ok' && <span class="bdg" style="color:var(--moss)"><Icon name="check" size={14} /></span>}
           {s.state === 'bad' && <span class="bdg" style="color:var(--crimson)"><Icon name="cross" size={14} /></span>}

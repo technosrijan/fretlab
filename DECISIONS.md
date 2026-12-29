@@ -121,3 +121,4 @@ Release 1 of the 1.2 plan. To go back: `3717c77` (1.1.0). The stored data keeps 
 - The neck's string animation sleeps until a note wakes it. Before, it redrew every frame while the neck was on screen.
 - Playwright is a development dependency for `npm run screens`. It never ships.
 - **1.2.1** (same day, after looking at the live site): the close button has its own strip, so it no longer covers controls as a sheet scrolls; "right 4 times in 9" instead of "the 4: 4 right"; Ear uses the same plain rows as Today; exercise intros put Start in thumb reach; Lab's chord tiles lost a stray grey notch.
+- **1.2.2**: a set's block clock starts at the right time; a chord you ran out of time on is named, and its dots carry their chord tones; level rows line up; answers sit in thumb reach, and empty slots read 1st to 4th so they don't look like more answers.
