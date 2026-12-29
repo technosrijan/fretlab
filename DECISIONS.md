@@ -120,3 +120,4 @@ Release 1 of the 1.2 plan. To go back: `3717c77` (1.1.0). The stored data keeps 
 - **Colour always means a note.** Today and Ear have no key, so `data-tint="ink"` makes their controls plain ink. Lab and Neck keep the home note's colour. Chord functions, skills and calendar days are ink. Qualities keeps its five family colours. In the light theme the accent went from L .62 to .50, because white on it read at 3.0 to 3.8 to 1; it is now at least 4.9.
 - The neck's string animation sleeps until a note wakes it. Before, it redrew every frame while the neck was on screen.
 - Playwright is a development dependency for `npm run screens`. It never ships.
+- **1.2.1** (same day, after looking at the live site): the close button has its own strip, so it no longer covers controls as a sheet scrolls; "right 4 times in 9" instead of "the 4: 4 right"; Ear uses the same plain rows as Today; exercise intros put Start in thumb reach; Lab's chord tiles lost a stray grey notch.

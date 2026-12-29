@@ -8,7 +8,7 @@ export type ThinkKind = 'note' | 'chord' | 'line';
 export interface ThinkLevel { name: string; kind: ThinkKind; pool: string[] }
 const SCALE = ['1', '2', '3', '4', '5', '6', '7'];
 export const THINK_LEVELS: ThinkLevel[] = [
-  { name: '1, 3 and 5', kind: 'note', pool: ['1', '3', '5'] },
+  { name: 'The 1, 3 and 5', kind: 'note', pool: ['1', '3', '5'] },
   { name: 'The whole scale', kind: 'note', pool: SCALE },
   { name: 'Chords', kind: 'chord', pool: ['ii7', 'iii7', 'IV', 'V7', 'vi7'] },
   { name: 'A bass line', kind: 'line', pool: SCALE },

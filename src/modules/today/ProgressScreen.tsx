@@ -32,7 +32,7 @@ export function ProgressScreen({ onBack }: { onBack: () => void }) {
                 <button class="rowbtn skill" onClick={() => launch(k)} aria-label={`Practise ${SKILL_LABEL[k]}`}>
                   <span class="t">
                     <b>{SKILL_LABEL[k]}</b>
-                    <em>{st.n === 0 ? 'Not started' : st.pct === null ? `${st.n} ${st.n === 1 ? 'answer' : 'answers'}. A percentage shows after ${SETTLED}.` : name ? `Weakest ${name.replace(' is ', ': ')}, ${sofar(weak!).replace(' so far', '')}` : `${st.n} answers`}</em>
+                    <em>{st.n === 0 ? 'Not started' : st.pct === null ? `${st.n} ${st.n === 1 ? 'answer' : 'answers'}. A percentage shows after ${SETTLED}.` : name ? `Weakest ${name.replace(' is ', ': ')}, ${sofar(weak!)}` : `${st.n} answers`}</em>
                     {st.pct !== null && <span class="inkbar" aria-hidden="true"><i style={`width:${st.pct}%`} /></span>}
                   </span>
                   {st.pct !== null && series.length > 2 && <span class="muted"><Spark values={series} w={44} h={18} /></span>}

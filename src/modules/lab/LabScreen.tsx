@@ -93,7 +93,6 @@ export function LabScreen() {
     );
     return (
       <button class="dtile" {...lp} aria-label={`${numeral(k, c).roman} ${a.label}`} style={`background:${noteColor(pc(c.root))}`} data-sel={lastTile === id}>
-        <span class="bar" />
         <Numeral n={numeral(k, c)} delta={s.delta} />
         <span class="cn"><ChordName chord={c} delta={s.delta} /></span>
         <span class="tg">{a.fn}{d.alt ? (useAlt ? ' alt' : ' ·') : ''}</span>

@@ -12,7 +12,7 @@ export function Sheet({ onClose, children }: { onClose: () => void; children: Co
     <>
       <div class="scrim" onClick={onClose} />
       <section class="sheet" role="dialog" aria-modal="true">
-        <button class="sheetx" aria-label="Close" onClick={onClose}><Icon name="close" size={20} /></button>
+        <div class="sheetbar"><button class="sheetx" aria-label="Close" onClick={onClose}><Icon name="close" size={20} /></button></div>
         {children}
       </section>
     </>

@@ -173,11 +173,13 @@ export function FunctionalEar<Q>({ spec, onBack }: { spec: Spec<Q>; onBack: () =
       <div class="fstage">
         {!asking ? (
           <div class="fintro">
-            <h2 class="title" style="margin:0">{spec.title}</h2>
-            <p>{spec.prompt}</p>
+            <h2 class="pickname">{spec.title}</h2>
+            <p class="why">{spec.prompt}</p>
             <p class="hint">{spec.intro?.(level) ?? `The key is set first with a short cadence. A round is ten questions, and naming ${Math.round(bar(level) * 100)}% of the ${spec.unit} opens the next level.`}</p>
-            <button class="btn primary" id="f-start" disabled={g.phase === 'loading'} onClick={() => begin()}>{g.phase === 'loading' ? `Loading guitar, ${bankStatus('guitar').pct}%` : 'Start round'}</button>
-            {lv.unlocked < top && <button class="btn small" id="f-check" disabled={g.phase === 'loading'} onClick={() => begin(true)}>Find my level in ten questions</button>}
+            <div class="introgo">
+            <button class="btn primary big" id="f-start" disabled={g.phase === 'loading'} onClick={() => begin()}>{g.phase === 'loading' ? `Loading guitar, ${bankStatus('guitar').pct}%` : 'Start round'}</button>
+            {lv.unlocked < top && <button class="btn big" id="f-check" disabled={g.phase === 'loading'} onClick={() => begin(true)}>Find my level in ten questions</button>}
+            </div>
           </div>
         ) : (
           <>

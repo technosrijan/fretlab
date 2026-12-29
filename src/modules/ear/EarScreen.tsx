@@ -32,14 +32,14 @@ export function EarScreen() {
     <>
       <Header title="Ear" />
       <main class="screen">
-        <ul class="earcards">
+        <ul class="rows ears">
           {MODULES.map((m) => {
             const st = model.standing(m.skill);
             return (
               <li key={m.id}>
-                <button class="earcard" id={`ear-${m.id}`} onClick={() => (earModule.value = m.id)}>
+                <button class="rowbtn" id={`ear-${m.id}`} onClick={() => (earModule.value = m.id)}>
                   <span class="t"><b>{m.title}</b><em>{m.blurb}</em></span>
-                  <span class="pc">{st.pct !== null ? `${st.pct}%` : st.n ? 'Just started' : 'New'}</span>
+                  <span class="m">{st.pct !== null ? `${st.pct}%` : st.n ? 'Just started' : 'New'}</span>
                   <Icon name="chevron" size={18} />
                 </button>
               </li>

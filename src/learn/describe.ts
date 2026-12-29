@@ -29,14 +29,16 @@ export function weakName(id: string): string | null {
   }
   return null;
 }
-export const sofar = (it: Pick<Item, 'n' | 'c'>) => `${it.c} right out of ${it.n} so far`;
+const times = (c: number) => (c === 0 ? 'never right' : c === 1 ? 'right once' : c === 2 ? 'right twice' : `right ${c} times`);
+/** "right 4 times in 9": words between the numbers, since the item is often a number itself. */
+export const sofar = (it: Pick<Item, 'n' | 'c'>) => `${times(it.c)} in ${it.n}`;
 
 /** One sentence on why this skill, from answers that were really given. */
 export function reasonFor(model: LearningModel, skill: Skill): string {
   if (!model.practised(skill)) return FIRST[skill];
   const it = model.weakSpot(skill);
   const name = it && weakName(it.id);
-  if (it && name) return `Your weakest ${name}: ${sofar(it)}.`;
+  if (it && name) return `Your weakest ${name}, ${sofar(it)} so far.`;
   const { n } = model.standing(skill);
   return `You have only just started this one: ${n} ${n === 1 ? 'answer' : 'answers'} so far.`;
 }

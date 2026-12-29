@@ -145,7 +145,7 @@ describe('what a skill can claim', () => {
     m.report('bass:1', true); expect(reasonFor(m, 'bass')).toMatch(/only just started this one: 1 answer/);
     for (let i = 0; i < 5; i++) m.report('bass:1', true);
     for (const ok of [true, false, true, false, false]) m.report('bass:4', ok);
-    expect(reasonFor(m, 'bass')).toBe('Your weakest bass note is the 4: 2 right out of 5 so far.');
+    expect(reasonFor(m, 'bass')).toBe('Your weakest bass note is the 4, right twice in 5 so far.');
   });
   it('has something to say about every skill before the first answer', () => {
     for (const s of SKILLS) expect(reasonFor(new LearningModel(), s).length).toBeGreaterThan(20);

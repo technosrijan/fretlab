@@ -5,7 +5,7 @@
   --h: 85;
   --nl: .80; --nc: .15;
   --ground: oklch(.16 .035 285); --ground-2: oklch(.20 .04 285);
-  --surface: oklch(.24 .04 285 / .72); --raised: oklch(.30 .045 285 / .88); --rule: oklch(.95 .02 285 / .11);
+  --surface: oklch(.24 .04 285 / .72); --raised: oklch(.30 .045 285 / .88); --sheet: oklch(.285 .045 285); --rule: oklch(.95 .02 285 / .11);
   --ink: oklch(.96 .012 90); --ink-2: oklch(.76 .025 285); --ink-3: oklch(.70 .03 285);
   --accent: oklch(.82 .15 var(--h)); --signal: var(--accent); --on-signal: oklch(.2 .04 var(--h));
   --glow: oklch(.42 .13 var(--h) / .55); --glow-2: oklch(.3 .1 calc(var(--h) + 150) / .22);
@@ -29,7 +29,7 @@
   :root:not([data-theme='ebony']) {
     --nl: .66; --nc: .16;
     --ground: oklch(.975 .016 85); --ground-2: oklch(.94 .025 85);
-    --surface: oklch(1 0 0 / .78); --raised: oklch(1 0 0 / .96); --rule: oklch(.3 .04 285 / .11);
+    --surface: oklch(1 0 0 / .78); --raised: oklch(1 0 0 / .96); --sheet: oklch(.995 .003 85); --rule: oklch(.3 .04 285 / .11);
     --ink: oklch(.23 .035 285); --ink-2: oklch(.42 .03 285); --ink-3: oklch(.47 .025 285);
     --accent: oklch(.50 .13 var(--h)); --on-signal: oklch(.99 .01 var(--h));
     --glow: oklch(.88 .09 var(--h) / .7); --glow-2: transparent;
@@ -41,7 +41,7 @@
 :root[data-theme='maple'] {
   --nl: .66; --nc: .16;
   --ground: oklch(.975 .016 85); --ground-2: oklch(.94 .025 85);
-  --surface: oklch(1 0 0 / .78); --raised: oklch(1 0 0 / .96); --rule: oklch(.3 .04 285 / .11);
+  --surface: oklch(1 0 0 / .78); --raised: oklch(1 0 0 / .96); --sheet: oklch(.995 .003 85); --rule: oklch(.3 .04 285 / .11);
   --ink: oklch(.23 .035 285); --ink-2: oklch(.42 .03 285); --ink-3: oklch(.47 .025 285);
   --accent: oklch(.50 .13 var(--h)); --on-signal: oklch(.99 .01 var(--h));
   --glow: oklch(.88 .09 var(--h) / .7); --glow-2: transparent;

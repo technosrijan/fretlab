@@ -14,7 +14,7 @@ async function with11(p: Page) {
   await p.locator('input[type=file]').setInputFiles({ name: 'fretlab-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(b)) });
   await expect(p.getByText('8 practice days, 1 saved progression')).toBeVisible();
   await p.getByRole('button', { name: 'Replace' }).click();
-  await expect(p.locator('#today-why')).toContainText('4 right out of 9');
+  await expect(p.locator('#today-why')).toContainText('right 4 times in 9');
 }
 /** What a person would see go wrong: sideways scroll, tiny buttons, cut-off or overlapping text, text too faint to read. */
 async function sane(p: Page, where: string, fits = false) {
@@ -108,4 +108,13 @@ test('settings close from the button, and the tour finds every stop', async ({ p
   await page.locator('#take-tour').click();
   for (let i = 0; i < 9; i++) { await expect(page.locator('.tour-spot')).toBeVisible(); await expect(page.locator('.tour-card')).toContainText(`${i + 1} of 9`); if (i === 2) await shot(page, '22-tour'); await page.locator('#tour-next').click(); await page.waitForTimeout(250); }
   await expect(page.locator('.tour-card')).toHaveCount(0);
+});
+
+test('the close button keeps its own strip while a sheet scrolls', async ({ page }) => {
+  await with11(page); await page.locator('#open-settings').click(); await page.waitForTimeout(500);
+  for (const y of [0, 200, 640]) {
+    await page.locator('.sheet').evaluate((s, top) => { s.scrollTop = top; }, y);
+    const bar = await page.locator('.sheetbar').evaluate((b) => { const r = b.getBoundingClientRect(), at = (x: number) => document.elementFromPoint(x, r.top + r.height / 2)!; return { left: at(30) === b, close: !!at(r.right - 30).closest('.sheetx'), solid: !/[,/] ?0?\.\d+\)$/.test(getComputedStyle(b).backgroundColor.replace(/oklch\([^/]*\)$/, '')) }; });
+    expect(bar, `scrolled ${y}`).toEqual({ left: true, close: true, solid: true });
+  }
 });

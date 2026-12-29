@@ -177,7 +177,7 @@ describe('Today', () => {
     for (let i = 0; i < 8; i++) model.report('quality:min7', false);
     const { TodayScreen } = await import('./modules/today/TodayScreen'); await show(TodayScreen as never);
     expect($('.pickname').textContent).toBe('Qualities');
-    expect($('#today-why').textContent).toBe('Your weakest chord sound is Min7: 2 right out of 13 so far.');
+    expect($('#today-why').textContent).toBe('Your weakest chord sound is Min7, right twice in 13 so far.');
     expect($('#plan').textContent).not.toMatch(/Qualities/);
     $('#start-session').click(); expect(earModule.value).toBe('qualities');
   });
