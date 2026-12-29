@@ -40,8 +40,9 @@ async function sane(p: Page, where: string, fits = false) {
       const n = walk.currentNode, e = n.parentElement!;
       if (!n.textContent!.trim() || !seen(e) || e.closest('svg, select, option')) continue;
       const cs = getComputedStyle(e); if (cs.visibility === 'hidden') continue;
-      const range = document.createRange(); range.selectNodeContents(n); const r = range.getBoundingClientRect();
+      const range = document.createRange(); range.selectNodeContents(n); let r = range.getBoundingClientRect();
       const box = e.closest('.screen, .sheet')?.getBoundingClientRect(); if (box && (r.bottom < box.top + 1 || r.top > box.bottom - 1)) continue;   // scrolled out of sight
+      if (box) { const t = Math.max(r.top, box.top), b = Math.min(r.bottom, box.bottom); r = new DOMRect(r.x, t, r.width, b - t); }
       if (r.left < -1 || r.right > innerWidth + 1) { if (!e.closest('.timeline, .transport')) out.push(`runs off the side ${say(e)}`); }
       if (!e.closest('.sup, .acc, .numeral')) texts.push({ e, r });
       if (e.closest(':disabled, .dim')) continue;
@@ -57,7 +58,7 @@ async function sane(p: Page, where: string, fits = false) {
     if (fits) { const s = document.querySelector('.fstage')!; if (s.scrollHeight > s.clientHeight + 1) out.push(`needs ${s.scrollHeight - s.clientHeight}px of scrolling`); }
     return [...new Set(out)];
   }, fits);
-  expect(bad, where).toEqual([]);
+  expect.soft(bad, where).toEqual([]);
 }
 /** The day's colour starts at the very top of the glass, and the words on it start below the status bar. */
 const filled = async (p: Page) => { const f = await p.locator('.topfield').evaluate((e) => { const r = e.getBoundingClientRect(), t = e.querySelector('h1, .back')!.getBoundingClientRect(); return { top: r.top, left: r.left, wide: r.width === innerWidth, text: t.top }; }); expect(f).toMatchObject({ top: 0, left: 0, wide: true }); expect(f.text).toBeGreaterThanOrEqual(59); };

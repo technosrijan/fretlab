@@ -236,6 +236,7 @@ button:disabled { opacity: .4; }
 .thinkpad.line { flex-direction: row; }
 .thinkkey { flex: 1; min-height: 60px; border-radius: var(--r-tile); background: var(--raised); border: var(--hair) solid var(--rule); font: 700 20px/24px var(--font-serif); touch-action: manipulation; transition: opacity var(--t-state) var(--ease), transform var(--t-press) var(--spring); }
 .thinkkey:active:not(:disabled) { transform: scale(.97); }
+.think[data-stage='done'] .thinkkey { min-height: 48px; }
 .thinkpad.line .thinkkey { font-size: 26px; min-height: 72px; }
 .thinkkey.ok { outline: 2px solid var(--moss); outline-offset: -2px; } .thinkkey.bad { outline: 2px solid var(--crimson); outline-offset: -2px; } .thinkkey.dim { opacity: .4; }
 .minineck { width: 100%; height: auto; display: block; }
