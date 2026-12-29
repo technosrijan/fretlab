@@ -94,3 +94,15 @@
 - Sheets, scrim and toast sit above the floating tab bar. Neck has room above the nut for string names and open-string dots. Many simultaneous blooms share their brightness instead of adding up to white.
 - The audio debug page (`#debug`) is a lazy chunk, out of the main bundle.
 - CI uses the Node 24 releases of the GitHub Actions. Known: build-time dev dependencies report moderate advisories; nothing that ships to users does.
+
+## 1.1.0 · Sound you can trust, and ChordLab retired (2026-12-29)
+- Recordings load at launch (`audio/banks.ts`), guitar first, with retries. Before this nothing outside Qualities loaded them, so every tab played the Keys synth. Ear rounds wait up to 8 s for the guitar, then go on with Keys.
+- `playable(chord, family)` is the only way chords reach the speaker. It keeps the family's grips that sound every tone that names the chord, and otherwise uses `rooted` grips. A plain 5th may be left out of a four-note chord, an 11th chord leaves out its 3rd, a 13th chord may leave out its 9th.
+- Ear exercises always use `rooted` grips on the two low strings: the lowest note is the bass the answer names, slash chords included. The cadence is root position throughout.
+- A drop-2 or drop-3 inversion is named by the note in the bass, not by the close-position chord it was built from.
+- The shell drills build m7♭5 and °7 with their ♭5, since without it they are the same notes as m7 and m6. The m7 to m7♭5 morph adds the ♭5. Any reachable ♭5 above the root is accepted.
+- Bass, Inversions: the answer shows chord over bass degree (I/3, V7/4, IV/6).
+- The mic switches the audio session to play-and-record before `getUserMedia`: iOS refuses capture while the session is `playback`. Not testable without a phone.
+- Kept from ChordLab: a slight roll on block chords, replaying the question on the tap that revives sound, remembering the custom stack, carrying on when a sheet closes.
+- `src/truth.test.ts` compares the notes played with the answer for every level, key, chord type and drill. `src/app.truth.test.ts` covers launch loading, stuck rounds and mic order.
+- ChordLab's page is replaced by `public/legacy/`, whose worker removes only the `chordlab-*` caches and then itself. Old scores in the browser's storage are left alone.

@@ -50,5 +50,6 @@ export function makeBassQuestion(level: number, k: Key, pick: (pool: string[], p
     tokens.push(t);
   }
   const chords = tokens.map((t) => build(k, t));
-  return { key: k, level, chords, numerals: chords.map((c) => numeralText(numeral(k, c))), answers: chords.map((c) => DEG_LABEL(k, c)) };
+  // a chord over another bass note reads as chord / bass degree: I/3, V7/4, IV/6
+  return { key: k, level, chords, numerals: chords.map((c) => numeralText(numeral(k, c)) + (c.bass ? `/${DEG_LABEL(k, c)}` : '')), answers: chords.map((c) => DEG_LABEL(k, c)) };
 }

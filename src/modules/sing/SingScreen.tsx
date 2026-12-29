@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Sheet } from '../../app/Sheet';
+import { whenReady } from '../../audio/banks';
 import { Icon } from '../../ui/icons';
 import { glyphs } from '../../ui/ChordName';
 import { haptic } from '../../ui/haptics';
@@ -11,11 +12,10 @@ import { settings } from '../../state/settings';
 import { persisted } from '../../store/persist';
 import { type Key, key as mkKey } from '../../theory/keys';
 import { diatonic, chordPcs } from '../../theory/chords';
-import { voicingsForSlots } from '../lab/playback';
 import { levelOf } from '../neck/state';
 import { ALL_DEGREES, DEGREE_LEVELS, MAJOR_KEY_NAMES, SEMIS, tonicMidi } from '../ear/functional/degrees';
 import { makeBassQuestion } from '../ear/functional/bass';
-import { chordSteps, playCadence, seq, specsFor, stopMusic } from '../ear/functional/sound';
+import { chordSteps, earVoicings, playCadence, seq, specsFor, stopMusic } from '../ear/functional/sound';
 import { DegreeMatcher, GRADE_TEXT, type Grade, HOLD_S, SequenceMatcher, centsFrom } from './degreeMatch';
 import { RangeHold, inRange } from './range';
 import { capture } from './capture';
@@ -54,7 +54,7 @@ export function SingScreen({ onBack }: { onBack: () => void }) {
   useEffect(() => { mic.onChange = setMs; return () => { mic.onChange = () => {}; }; }, []);
   const range = rangeSig();
 
-  const request = async () => { haptic(); const s = await mic.start(); setMs(s); setExplain(false); return s; };
+  const request = async () => { haptic(); const s = await mic.start(); if (s === 'live') await whenReady('guitar'); setMs(s); setExplain(false); return s; };
   const start = async (id: Ex) => {
     if (unlocked(id)) return;
     if (mic.state !== 'live') { if (mic.state === 'idle' && !noticeSig().value) { setExplain(true); setEx(id); return; } const s = await request(); if (s !== 'live') return; }
@@ -153,8 +153,7 @@ function Runner({ ex, onExit, summary, setSummary }: { ex: Ex; onExit: () => voi
     if (ex === 'match' || (ex === 'degree' && assist)) { audio.scheduleNotes([{ midi: t.promptMidis![0] }], at, { tone: 'guitar', dir: 'block', dur: 1.4 }); dur += 1.4; }
     if (ex === 'chordtones') {
       const c = t.bass!.chords[0];
-      const v = voicingsForSlots([{ chord: c, beats: 4 }], 'shell')[0];
-      if (v) audio.scheduleNotes(specsFor(c, v), at, { tone: 'guitar', dir: 'down', dur: 2 });
+      audio.scheduleNotes(specsFor(earVoicings([c])[0]), at, { tone: 'guitar', dir: 'down', dur: 2 });
       dur += 2;
     }
     return dur + 0.12;

@@ -41,6 +41,15 @@ export function numeralText(n: NumeralParts): string {
   return `${ACC_TEXT[n.acc] ?? ''}${n.roman}${n.suffix}${n.secondaryOf ? `/${n.secondaryOf}` : ''}`;
 }
 
+/** Numeral for a chord built from a token: V7/ii stays V7/ii, where the bare chord would read VI7. */
+export function tokenNumeral(k: Key, token: string, c: Chord): NumeralParts {
+  const n = numeral(k, c);
+  const m = /^(vii[°ø]7|V7)\/([b#♭♯]?[ivIV]+)$/.exec(token);
+  if (!m) return n;
+  const lead = m[1] !== 'V7';
+  return { ...n, acc: '', roman: lead ? 'vii' : 'V', upper: !lead, suffix: lead ? n.suffix : '7', secondaryOf: m[2].replace('b', '♭').replace('#', '♯') };
+}
+
 /** Function of a diatonic chord (spec table). */
 export function functionOf(k: Key, c: Chord): Fn {
   const { index } = degreeOf(k, c.root);

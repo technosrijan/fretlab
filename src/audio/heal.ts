@@ -3,6 +3,11 @@ import { audioSick } from './state';
 import { drone } from './drone';
 import { transport } from './transport';
 
+/** The open exercise puts its replay here: after iOS cuts the sound, the tap that heals it also plays the question again. */
+export const healReplay: { current: ((e: Event) => void) | null } = { current: null };
+/** True when the tap landed on a control that does something itself, so replaying would talk over it. */
+export const onControl = (e: Event) => !!(e.target as Element | null)?.closest?.('button, a, input, select, label, [role="button"]');
+
 /**
  * ChordLab's self-healing listeners. Any tap anywhere repairs a context iOS has broken.
  * `onHealTap(wasSick, target)` lets the host replay the current chord on the first healing tap.

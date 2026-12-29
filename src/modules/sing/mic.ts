@@ -25,16 +25,20 @@ export class Mic {
     if (this.state === 'live') { this.touch(); return 'live'; }
     if (!navigator.mediaDevices?.getUserMedia) { this.set('error'); return 'error'; }
     this.set('asking');
+    // iOS refuses the mic while the page's audio session is 'playback', so switch before asking and before audio starts
+    iosSession.setMode('record');
     audio.unlock(true);
-    if (!audio.live) { this.set('error'); return 'error'; }
+    if (!audio.live) { iosSession.setMode('playback'); this.set('error'); return 'error'; }
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+      if ((this.state as MicState) !== 'asking') { stream.getTracks().forEach((t) => t.stop()); return this.state; }   // left the screen while iOS was asking
+      this.stream = stream;
     } catch (e) {
+      iosSession.setMode('playback');
       const name = (e as { name?: string }).name;
       this.set(name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'error');
       return this.state;
     }
-    iosSession.setMode('record');
     this.attach();
     this.set('live'); this.touch();
     return 'live';

@@ -15,6 +15,8 @@ import { levelOf, setLevel } from '../../neck/state';
 import { advances } from '../../neck/drills';
 import { MAJOR_KEY_NAMES, MINOR_KEY_NAMES, keyFromName } from './degrees';
 import { playCadence, seq, stopMusic } from './sound';
+import { bankStatus, whenReady } from '../../../audio/banks';
+import { healReplay, onControl } from '../../../audio/heal';
 
 export const ROUND_LEN = 10;
 export interface ResultItem { id: string; ok: boolean }
@@ -43,7 +45,7 @@ export function FunctionalEar<Q>({ spec, onBack }: { spec: Spec<Q>; onBack: () =
   const s = settings().value;
   const [, setN] = useState(0);
   const rr = () => setN((n) => n + 1);
-  const st = useRef({ q: null as Q | null, key: null as Key | null, results: [] as boolean[], phase: 'idle' as 'idle' | 'ask' | 'done' | 'summary', hint: false, round: 0, result: null as Result | null, playhead: -1, loop: spec.loop ?? false });
+  const st = useRef({ q: null as Q | null, key: null as Key | null, results: [] as boolean[], phase: 'idle' as 'idle' | 'loading' | 'ask' | 'done' | 'summary', hint: false, round: 0, result: null as Result | null, playhead: -1, loop: spec.loop ?? false });
   const g = st.current;
   const adv = useRef(0);
   const raf = useRef(0);
@@ -83,7 +85,14 @@ export function FunctionalEar<Q>({ spec, onBack }: { spec: Spec<Q>; onBack: () =
     spec.play(g.q, { at: t, slow: false, bassOnly: false, loop: false });
     watchPlayhead(); rr();
   };
-  const begin = () => { g.results = []; g.key = null; nextQ(true); };
+  const alive = useRef(true);
+  const begin = () => {
+    g.results = []; g.key = null;
+    if (audio.ready('guitar')) { nextQ(true); return; }
+    // the first tap must unlock sound now; the round itself waits for the real guitar
+    audio.unlock(true); g.phase = 'loading'; rr();
+    void whenReady('guitar').then(() => { if (alive.current && g.phase === 'loading') nextQ(true); });
+  };
   const finish = () => {
     g.phase = 'summary';
     const n = g.results.filter(Boolean).length;
@@ -116,7 +125,10 @@ export function FunctionalEar<Q>({ spec, onBack }: { spec: Spec<Q>; onBack: () =
   };
   const cadenceAgain = () => { if (!g.key) return; audio.unlock(true); stopMusic(); seq.stop(); playCadence(g.key, audio.now + 0.1); };
 
-  useEffect(() => () => { cancel(); seq.stop(); if (audio.live) audio.stopAll('music', 0.05); if (settings().value.earDrone) drone.stop(); }, []);
+  const healRef = useRef<(e: Event) => void>(() => {});
+  healRef.current = (e) => { if (g.phase === 'ask' && !sheet && !onControl(e)) replay(); };
+  useEffect(() => { const f = (e: Event) => healRef.current(e); healReplay.current = f; return () => { if (healReplay.current === f) healReplay.current = null; }; }, []);
+  useEffect(() => () => { alive.current = false; cancel(); seq.stop(); if (audio.live) audio.stopAll('music', 0.05); if (settings().value.earDrone) drone.stop(); }, []);
 
   const asking = g.phase === 'ask' || g.phase === 'done';
   const Ans = spec.Answer as (p: AnswerProps<Q>) => ComponentChildren as unknown as (p: AnswerProps<Q> & { key?: number }) => preact.JSX.Element;
@@ -136,7 +148,7 @@ export function FunctionalEar<Q>({ spec, onBack }: { spec: Spec<Q>; onBack: () =
             <h2 class="title" style="margin:0">{spec.title}</h2>
             <p>{spec.prompt}</p>
             <p class="hint">The key is set first with a short cadence. Ten questions a round; eight right unlocks the next level.</p>
-            <button class="btn primary" id="f-start" onClick={begin}>Start round</button>
+            <button class="btn primary" id="f-start" disabled={g.phase === 'loading'} onClick={begin}>{g.phase === 'loading' ? `Loading guitar, ${bankStatus('guitar').pct}%` : 'Start round'}</button>
           </div>
         ) : (
           <>

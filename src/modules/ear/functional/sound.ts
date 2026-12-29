@@ -7,7 +7,7 @@ import type { Key } from '../../../theory/keys';
 import { parseNumeral } from '../../../theory/parse';
 import { pc } from '../../../theory/pitch';
 import { toMidi, type Voicing } from '../../../guitar/fretboard';
-import { voicingsForSlots } from '../../lab/playback';
+import { voiceLead } from '../../../guitar/voiceLeading';
 
 export const GAP = 0.6; // seconds per cadence chord
 
@@ -17,17 +17,10 @@ export function cadenceChords(k: Key): Chord[] {
   return (k.mode === 'major' ? CAD_MAJOR : CAD_MINOR).map((t) => { const r = parseNumeral(t, k); if (!('chord' in r)) throw new Error(t); return r.chord; });
 }
 
-/** Specs for one chord: the voicing, plus a low slash-bass note when the chord has one. */
-export function specsFor(c: Chord, v: Voicing): NoteSpec[] {
-  const notes: NoteSpec[] = toMidi(v).map((n) => ({ midi: n.midi, string: n.string }));
-  if (c.bass) {
-    const low = Math.min(...notes.map((n) => n.midi));
-    let m = low - 1; while (m % 12 !== pc(c.bass)) m--;
-    while (m < 40) m += 12;
-    notes.unshift({ midi: m, string: 0 });
-  }
-  return notes;
-}
+/** The grips an ear exercise plays: the chord's bass is always the lowest note, and every tone that names it sounds. */
+export const earVoicings = (chords: Chord[]): Voicing[] =>
+  voiceLead(chords, { family: 'rooted', startFret: 3, lowBass: true }).map((v, i) => { if (!v) throw new Error(`no voicing for chord ${i}`); return v; });
+export const specsFor = (v: Voicing): NoteSpec[] => toMidi(v).map((n) => ({ midi: n.midi, string: n.string }));
 export const bassOf = (c: Chord): NoteSpec => { let m = 40; while (m % 12 !== pc(c.bass ?? c.root)) m++; return { midi: m, string: 0 }; };
 
 export function stopMusic() { if (audio.live) audio.stopAll('music', 0.06); }
@@ -35,8 +28,7 @@ export function stopMusic() { if (audio.live) audio.stopAll('music', 0.06); }
 /** I–IV–V7–I on guitar, 0.6 s a chord. Returns its length in seconds. */
 export function playCadence(k: Key, at: number): number {
   const chords = cadenceChords(k);
-  const vs = voicingsForSlots(chords.map((c) => ({ chord: c, beats: 4 })), 'triad');
-  chords.forEach((c, i) => { const v = vs[i]; if (v) audio.scheduleNotes(specsFor(c, v), at + i * GAP, { tone: 'guitar', dir: 'down', dur: GAP * 1.15 }); });
+  earVoicings(chords).forEach((v, i) => audio.scheduleNotes(specsFor(v), at + i * GAP, { tone: 'guitar', dir: 'down', dur: GAP * 1.15 }));
   if (settings().value.earDrone) { drone.tone = settings().value.droneTone; drone.levelDb = settings().value.droneDb; drone.start(pc(k.tonic)); }
   return chords.length * GAP + 0.25;
 }
@@ -78,9 +70,9 @@ export const seq = new SeqPlayer();
 /** Steps for a chord list at a tempo. */
 export function chordSteps(chords: Chord[], beatsEach: number, bpm: number, o: { bassOnly?: boolean }): { steps: SeqStep[]; total: number } {
   const spb = 60 / bpm;
-  const vs = voicingsForSlots(chords.map((c) => ({ chord: c, beats: beatsEach })), 'shell');
+  const vs = earVoicings(chords);
   const steps: SeqStep[] = chords.map((c, i) => ({
-    specs: o.bassOnly ? [bassOf(c)] : vs[i] ? specsFor(c, vs[i]!) : [],
+    specs: o.bassOnly ? [bassOf(c)] : specsFor(vs[i]),
     t: i * beatsEach * spb, dur: beatsEach * spb * 0.97,
   }));
   return { steps, total: chords.length * beatsEach * spb };

@@ -3,11 +3,11 @@
 Offline iPhone PWA for ear, fretboard and harmony training. Build spec: the "FretLab — Build Spec" doc.
 
 Live at **https://technosrijan.github.io/fretlab/**. Open it in Safari on the iPhone, Share, Add to Home Screen.
-The original ChordLab ear trainer is kept on the `legacy/chordlab-v3` branch and served unchanged at
-https://technosrijan.github.io/fretlab/legacy/.
+The original ChordLab ear trainer was retired in 1.1.0: its training lives in Ear, Qualities. Its code is kept at the tag
+`chordlab-v3`, and https://technosrijan.github.io/fretlab/legacy/ shows a short goodbye page that clears the old offline copy.
 
-Version 1.0.0. Every push to `main` runs `.github/workflows/pages.yml`: tests, build (base path `/fretlab/`), copy ChordLab into
-`dist/legacy/`, deploy to GitHub Pages.
+Version 1.1.0. Every push to `main` runs `.github/workflows/pages.yml`: tests, build (base path `/fretlab/`),
+deploy to GitHub Pages.
 
 ```
 npm install
@@ -26,9 +26,9 @@ Status: all milestones M0 to M9 are built. Today (session planner, progress, set
 ## Device checklist (cannot be verified in a headless browser)
 
 1. Open https://technosrijan.github.io/fretlab/ in Safari on the iPhone, Share, Add to Home Screen.
-2. Open once online, wait for sounds, then switch to airplane mode and relaunch: every tab should still play.
+2. Open once online, wait until Settings says Guitar recordings: Ready, then switch to airplane mode and relaunch: every tab should still play.
 3. Silent switch on and off, lock and unlock, a phone call or Control Center interruption: sound should resume after a tap.
 4. Drone and tanpura level by ear, headphones and speaker.
-5. Sing: allow the mic, sing a note and compare with a tuner. If a YIN frame costs more than 4 ms on the device, move it to an AudioWorklet (see DECISIONS.md M7).
+5. Sing: allow the mic, sing a note and compare with a tuner. The mic needs iOS to be in record mode before it is asked for (1.1.0 fixed the order). If a YIN frame costs more than 4 ms on the device, move it to an AudioWorklet (see DECISIONS.md M7).
 6. Guitar samples at the extreme registers of Degrees (clamped to MIDI 40 to 88).
 7. Settings, Export backup, then Import it back.

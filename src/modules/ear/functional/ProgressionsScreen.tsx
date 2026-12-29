@@ -1,10 +1,9 @@
 import { useState } from 'preact/hooks';
 import { model } from '../../../learn/model';
 import { Numeral } from '../../../ui/Numeral';
-import { glyphs } from '../../../ui/ChordName';
 import { haptic } from '../../../ui/haptics';
 import { key as mkKey } from '../../../theory/keys';
-import { numeral, numeralText, functionOf } from '../../../theory/numerals';
+import { numeral, numeralText, functionOf, tokenNumeral } from '../../../theory/numerals';
 import { display, pc as pcOf } from '../../../theory/pitch';
 import { spellPc } from '../../../theory/spelling';
 import { chord } from '../../../theory/chords';
@@ -20,8 +19,7 @@ const pick = (pool: string[], previous?: string) => model.pick(pool.map((t) => `
 const FN_INK: Record<string, string> = { T: 'var(--ink)', PD: 'var(--cobalt)', D: 'var(--vermilion)' };
 
 function tokenLabel(k: ProgQuestion['key'], t: string) {
-  if (t.includes('/')) return <span class="numeral">{glyphs(t.replace(/^b/, '♭').replace(/7/, '7'))}</span>;
-  return <Numeral n={numeral(k, tokenChord(k, t))} />;
+  return <Numeral n={tokenNumeral(k, t, tokenChord(k, t))} />;
 }
 const inkFor = (k: ProgQuestion['key'], t: string) => { try { const c = tokenChord(k, t); return FN_INK[functionOf(k, c)] ?? 'var(--ochre)'; } catch { return undefined; } };
 
@@ -43,8 +41,8 @@ function Answer({ q, done, playhead, onResult }: AnswerProps<PQ>) {
     const play = (chords: typeof q.chords) => (at: number) => { const { total, steps } = chordSteps(chords, beats, BPM, {}); seq.start(steps, total, { at, loop: false }); return total; };
     onResult({
       ok: oks.every(Boolean),
-      items: q.chords.map((c, i) => ({ id: `prog:${numeralText(numeral(q.key, c))}`, ok: oks[i] })),
-      hero: <>{q.chords.map((c, i) => <span key={i}>{i ? ' – ' : ''}<Numeral n={numeral(q.key, c)} /></span>)}</>,
+      items: q.chords.map((c, i) => ({ id: `prog:${numeralText(tokenNumeral(q.key, q.tokens[i], c))}`, ok: oks[i] })),
+      hero: <>{q.chords.map((c, i) => <span key={i}>{i ? ' – ' : ''}<Numeral n={tokenNumeral(q.key, q.tokens[i], c)} /></span>)}</>,
       text: oks.every(Boolean) ? 'Every chord named.' : `${oks.filter(Boolean).length} of ${oks.length} right. The wrong slots show the answer.`,
       playPicked: play(ps.map((t) => tokenChord(q.key, t))), playCorrect: play(q.chords), resolution: play(q.chords),
     });

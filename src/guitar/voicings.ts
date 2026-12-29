@@ -92,8 +92,8 @@ export function shells(c: Chord, sets: ShellSet[] = ['S6a', 'S6b', 'S5a', 'S5b']
       const span = spanOf(frets);
       if (span > 4) continue;
       out.push({ frets, intervals, rootString, family: 'shell', inversion: 0, span, variant: name });
-      // m7♭5: the shell alone equals m7, so offer an "add ♭5" variant on the next string up.
-      if (c.quality === 'm7b5') {
+      // m7♭5 and °7: the shell alone could be another chord, so offer an "add ♭5" variant on the next string up.
+      if (c.quality === 'm7b5' || c.quality === 'dim7') {
         const top = Math.max(...set.strings);
         const s = top + 1;
         const b5 = pieces(c).find((p) => p.num === 5);
@@ -160,7 +160,9 @@ function dropVoicings(c: Chord, family: 'drop2' | 'drop3', stringSets: number[][
     const lowSemis = (rp + notes.find((p) => p.label === lbs[0])!.semis) % 12;
     for (const set of stringSets) {
       const rootIdx = lbs.indexOf('1');
-      for (const v of placeShape(set, offsets, lbs, lowSemis, { family, inversion: inv, rootString: set[rootIdx] }, 0)) out.push(v);
+      // guitarists name an inversion by its bass note, and dropping a voice changes the bass
+      const inversion = notes.findIndex((p) => p.label === lbs[0]);
+      for (const v of placeShape(set, offsets, lbs, lowSemis, { family, inversion, rootString: set[rootIdx] }, 0)) out.push(v);
     }
   }
   return out.sort(bySort);
@@ -229,8 +231,109 @@ export function caged(c: Chord): Voicing[] {
   return out.sort(bySort);
 }
 
+// ---------- Rooted: what the app plays when it has to be true ----------
+const SEMI_LABEL = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
+
+/** Pitch classes that must sound for the ear to tell this chord from its neighbours.
+ *  A plain 5th may go once there are four notes; an 11th chord drops its 3rd; a 13th chord may drop its 9th. */
+export function essentialPcs(c: Chord): Set<number> {
+  const ivs = qualityOf(c.quality).intervals;
+  const has = (n: number) => ivs.some((i) => i.num === n);
+  const out = new Set<number>();
+  for (const iv of ivs) {
+    if (iv.num === 5 && iv.semis === 7 && ivs.length > 3) continue;
+    if (iv.num === 3 && has(11) && has(7)) continue;
+    if (iv.num === 9 && has(13)) continue;
+    out.add((rootPc(c) + iv.semis) % 12);
+  }
+  if (c.bass) out.add(pc(c.bass));
+  return out;
+}
+const lowestPc = (v: Voicing) => { const s = v.frets.findIndex((f) => f !== null); return (TUNING[s] + (v.frets[s] as number)) % 12; };
+/** True when the voicing sounds every essential tone, and the slash bass (if any) is its lowest note. */
+export function tellsTheTruth(c: Chord, v: Voicing): boolean {
+  const got = new Set(v.frets.flatMap((f, s) => (f === null ? [] : [(TUNING[s] + f) % 12])));
+  for (const p of essentialPcs(c)) if (!got.has(p)) return false;
+  return !c.bass || lowestPc(v) === pc(c.bass);
+}
+
+/** Fingers needed: notes on the lowest fret share one finger (a barre) unless an open string rings above it. */
+function fingers(frets: (number | null)[]): number {
+  const fretted = frets.filter((f): f is number => f !== null && f > 0);
+  if (!fretted.length) return 0;
+  const min = Math.min(...fretted);
+  const first = frets.indexOf(min);
+  const openAbove = frets.some((f, s) => s > first && f === 0);
+  const atMin = fretted.filter((f) => f === min).length;
+  return fretted.length - (openAbove ? 0 : atMin - 1);
+}
+
+const rootedCache = new Map<string, Voicing[]>();
+/** Playable grips with the chord's bass as the lowest note and every essential tone above it: the best two per bass position. */
+export function rooted(c: Chord): Voicing[] {
+  const bassPc = c.bass ? pc(c.bass) : rootPc(c);
+  const id = `${rootPc(c)}:${c.quality}:${bassPc}`;
+  const hit = rootedCache.get(id);
+  if (hit) return hit;
+  const ivs = pieces(c);
+  const skipThird = c.quality === '11';
+  const label = (p: number) => ivs.find((x) => (rootPc(c) + x.semis) % 12 === p)?.label ?? SEMI_LABEL[(p - rootPc(c) + 12) % 12];
+  const allowed = new Set(ivs.filter((x) => !(skipThird && x.num === 3)).map((x) => (rootPc(c) + x.semis) % 12));
+  allowed.add(bassPc);
+  const need = essentialPcs(c);
+  const all = new Set([...allowed]);
+  const out: Voicing[] = [];
+  for (const bs of [0, 1, 2]) {
+    for (let bf = 0; bf <= 12; bf++) {
+      if ((TUNING[bs] + bf) % 12 !== bassPc) continue;
+      const found: { v: Voicing; score: number }[] = [];
+      const frets: (number | null)[] = Array(6).fill(null);
+      frets[bs] = bf;
+      const walk = (s: number) => {
+        if (s === 6) {
+          const notes = frets.flatMap((f, i) => (f === null ? [] : [TUNING[i] + f]));
+          if (notes.length < 3 || notes.length > 5 || spanOf(frets) > 4 || fingers(frets) > 4) return;
+          if (Math.min(...notes) !== TUNING[bs] + bf || new Set(notes).size !== notes.length) return;
+          const pcs = new Set(notes.map((n) => n % 12));
+          for (const p of need) if (!pcs.has(p)) return;
+          const sounding = frets.map((f, i) => (f === null ? -1 : i)).filter((i) => i >= 0);
+          const gaps = sounding[sounding.length - 1] - sounding[0] + 1 - sounding.length;
+          if (gaps > 1) return;
+          const sorted = notes.slice().sort((a, b) => a - b);
+          const mud = sorted[1] - sorted[0] < 5 && sorted[0] < 50 ? 2 : 0;             // low close intervals blur
+          const clash = sorted.some((n, i) => i > 0 && n - sorted[i - 1] === 1) ? 2 : 0;
+          const missing = [...all].filter((p) => !pcs.has(p)).length;
+          const score = missing * 1.5 + gaps + Math.max(0, spanOf(frets) - 2) * 1.5 + mud + clash + Math.abs(notes.length - 4) * 0.75;
+          found.push({ score, v: { frets: [...frets], intervals: frets.map((f, i) => (f === null ? null : label((TUNING[i] + f) % 12))), rootString: bs, family: 'rooted', inversion: 0, span: spanOf(frets) } });
+          return;
+        }
+        frets[s] = null; walk(s + 1);
+        const lo = bf === 0 ? 0 : Math.max(0, bf - 4), hi = Math.min(MAX_FRET, bf + 4);
+        for (let f = lo; f <= hi; f++) if (allowed.has((TUNING[s] + f) % 12)) { frets[s] = f; walk(s + 1); }
+        frets[s] = null;
+      };
+      walk(bs + 1);
+      found.sort((a, b) => a.score - b.score || a.v.frets.join().localeCompare(b.v.frets.join()));
+      out.push(...found.slice(0, 2).map((x) => x.v));
+    }
+  }
+  const res = out.sort(bySort);
+  rootedCache.set(id, res);
+  return res;
+}
+
+/** Voicings of a family that really sound like the chord; rooted grips when the family cannot say it (a triad has
+ *  no shell, a drop-2 has no 9th). Everything that plays a chord goes through here. */
+export function playable(c: Chord, family: Family): Voicing[] {
+  const fam = family === 'rooted' ? [] : voicingsFor(c, family).filter((v) => tellsTheTruth(c, v));
+  if (fam.length) return fam;
+  const r = rooted(c);
+  return r.length || !c.bass ? r : rooted({ root: c.root, quality: c.quality });
+}
+
 export function voicingsFor(c: Chord, family: Family): Voicing[] {
   switch (family) {
+    case 'rooted': return rooted(c);
     case 'shell': return shells(c);
     case 'drop2': return drop2(c);
     case 'drop3': return drop3(c);

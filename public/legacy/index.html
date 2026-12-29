@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15111f">
+<title>ChordLab is now part of FretLab</title>
+<style>
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center;
+    padding: 32px 24px; padding-bottom: max(32px, env(safe-area-inset-bottom)); background: #15111f; color: #f4efe6; font: 17px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 26em; margin: 0 auto; width: 100%; }
+  h1 { font-size: 30px; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 16px; }
+  p { margin: 0 0 16px; color: #cfc7da; }
+  a { display: block; margin: 28px 0; padding: 15px 20px; border-radius: 12px; background: #f4efe6; color: #15111f; font-weight: 600; text-align: center; text-decoration: none; }
+  a:focus-visible { outline: 3px solid #ff8a5c; outline-offset: 3px; }
+  small { display: block; font-size: 14px; color: #a59cb5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ChordLab is now part of FretLab</h1>
+  <p>The same chords, levels and stacks are in FretLab: open Ear, then Qualities. Scores do not carry over.</p>
+  <a href="../">Open FretLab</a>
+  <small>If ChordLab is on your Home Screen, touch and hold its icon to remove it. This page has already cleared its offline copy.</small>
+</main>
+<script>
+  // Remove what ChordLab stored for offline use, and nothing else.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function (rs) {
+    rs.forEach(function (r) { if (/\/legacy\/$/.test(r.scope)) r.unregister(); });
+  }).catch(function () {});
+  if ('caches' in window) caches.keys().then(function (ks) {
+    ks.forEach(function (k) { if (k.indexOf('chordlab-') === 0) caches.delete(k); });
+  }).catch(function () {});
+</script>
+</body>
+</html>

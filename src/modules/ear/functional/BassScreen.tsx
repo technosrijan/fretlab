@@ -32,7 +32,7 @@ function Answer({ q, done, playhead, onResult, hintUsed }: AnswerProps<BassQuest
     const beats = beatsFor(q.level);
     onResult({
       ok, items: q.answers.map((a, i) => ({ id: `bass:${a}`, ok: ps[i] === a })),
-      hero: <>{q.chords.map((c, i) => <span key={i}>{i ? ' – ' : ''}<Numeral n={numeral(q.key, c)} /></span>)}</>,
+      hero: <>{q.chords.map((c, i) => <span key={i}>{i ? ' – ' : ''}<Numeral n={numeral(q.key, c)} />{c.bass ? <span class="numeral">/{glyphs(q.answers[i])}</span> : null}</span>)}</>,
       text: `Bass line: ${q.answers.join(' – ')}.`,
       playPicked: (at) => { const { total, steps } = chordSteps(q.chords, beats, BPM, { bassOnly: true }); const picked = ps.map((p) => ({ specs: [{ midi: 40 + ((tonicMidi(q.key) + SEMIS[p] - 40) % 12), string: 0 }], t: 0, dur: 1 })); picked.forEach((s, i) => { s.t = steps[i].t; s.dur = steps[i].dur; }); seq.start(picked, total, { at, loop: false }); return total; },
       playCorrect: (at) => { const { total, steps } = chordSteps(q.chords, beats, BPM, { bassOnly: false }); seq.start(steps, total, { at, loop: false }); return total; },

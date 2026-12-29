@@ -1,10 +1,10 @@
-import { type Voicing, positionsOf } from '../../guitar/fretboard';
+import { type Voicing, lowFret, positionsOf, spanOf } from '../../guitar/fretboard';
 import { drop2, shells } from '../../guitar/voicings';
 import { TUNING } from '../../guitar/tuning';
 import { type Chord, chord, chordName } from '../../theory/chords';
 import { type Key, key, keyNotes } from '../../theory/keys';
 import { numeral, numeralText } from '../../theory/numerals';
-import { display, parseNote, pc } from '../../theory/pitch';
+import { display, interval, parseNote, pc, transpose } from '../../theory/pitch';
 import { diatonic } from '../../theory/chords';
 import { qualityOf } from '../../theory/qualities';
 
@@ -83,6 +83,14 @@ export function checkBuild(p: Prompt, taps: Pos[]): { ok: boolean; correct: Pos[
 // ---------- prompt generators ----------
 const fretsOf = (v: Voicing): Pos[] => v.frets.flatMap((f, s) => (f === null ? [] : [{ string: s, fret: f }]));
 
+/** A shell with the chord's ♭5 added: every reachable place above the root counts, whichever free string it is on. */
+function addFlat5(v: Voicing, root: number): Pos[][] {
+  const base = fretsOf(v), low = TUNING[v.rootString] + (v.frets[v.rootString] as number);
+  return positionsOf((root + 6) % 12, { minFret: 0, maxFret: 15 })
+    .filter((x) => v.frets[x.string] === null && TUNING[x.string] + x.fret > low && spanOf(v.frets.map((f, s) => (s === x.string ? x.fret : f))) <= 4)
+    .map((x) => [...base, x]);
+}
+
 export function itemsFor(drill: DrillId, level: number): string[] {
   switch (drill) {
     case 'note': {
@@ -126,13 +134,10 @@ function degreePrompt(_level: number, itemId: string, rng: Rng, keyChoice?: stri
   const hi = lo + 4;
   const all = positionsOf(target, { minFret: lo, maxFret: hi });
   const kn = display(k.tonic);
-  return { drill: 'degree', itemId, kind: 'find-all', all, alternatives: [], needed: all.length, given: [], key: k, explain: `${deg} in ${kn} major is ${semisName(k, DEG_SEMIS[deg])}.`, text: `Find ${deg} in ${kn} major, frets ${lo}–${hi}` };
+  return { drill: 'degree', itemId, kind: 'find-all', all, alternatives: [], needed: all.length, given: [], key: k, explain: `${deg} in ${kn} major is ${degreeNote(k, deg)}.`, text: `Find ${deg} in ${kn} major, frets ${lo}–${hi}` };
 }
-function semisName(k: Key, semis: number): string {
-  const n = keyNotes(k).find((x) => (pc(x) - pc(k.tonic) + 12) % 12 === semis);
-  if (n) return display(n);
-  return 'a chromatic note';
-}
+/** The note a degree lands on, spelled from the key: ♭7 in B♭ major is A♭. */
+const degreeNote = (k: Key, deg: string) => display(transpose(k.tonic, interval(deg.replace('♭', 'b').replace('♯', '#'))));
 
 function chordForShell(qid: string, rng: Rng, keyChoice?: string): { chord: Chord; k: Key; num: string } {
   const k = key(keyChoice ?? pick(MAJOR_KEYS, rng), 'major');
@@ -150,13 +155,16 @@ function shellPrompt(_level: number, itemId: string, rng: Rng, keyChoice?: strin
   const [, , qid, set] = itemId.split(':');
   const { chord: c, k, num } = chordForShell(qid, rng, keyChoice);
   const rootStr = set === 'S6' ? 0 : 1;
-  const all = shells(c).filter((v) => !v.variant?.includes('add') && v.rootString === rootStr);
-  const alts = all.map(fretsOf);
+  // without its ♭5, m7♭5 is the same three notes as m7, and °7 the same as m6: those two are built with it
+  const flat5 = qid === 'm7b5' || qid === 'dim7';
+  const all = shells(c).filter((v) => !!v.variant?.includes('add') === flat5 && v.rootString === rootStr);
+  const alts = flat5 ? shells(c).filter((v) => !v.variant?.includes('add') && v.rootString === rootStr).flatMap((v) => addFlat5(v, pc(c.root))) : all.map(fretsOf);
   const here = all[0];
+  const lab = (n: number) => qualityOf(c.quality).intervals.find((i) => i.num === n)?.label.replace(/b/g, '♭').replace('#', '♯');
   return {
-    drill: 'shell', itemId, kind: 'build', all: [], alternatives: alts, needed: 3, given: [], key: k, chord: c,
-    text: `Build ${num} in ${display(k.tonic)}, root on string ${6 - rootStr}`,
-    explain: `${num} here is ${chordName(c)}: root, ${qualityOf(c.quality).intervals.find((i) => i.num === 3)?.label.replace('b', '♭') ?? '3'} and ${qualityOf(c.quality).intervals.find((i) => i.num === 7 || i.num === 6)?.label.replace('b', '♭') ?? '5'}.`,
+    drill: 'shell', itemId, kind: 'build', all: [], alternatives: alts, needed: flat5 ? 4 : 3, given: [], key: k, chord: c,
+    text: `Build ${num} in ${display(k.tonic)}, root on string ${6 - rootStr}${flat5 ? ', with its ♭5' : ''}`,
+    explain: `${num} here is ${chordName(c)}: root, ${lab(3)}${flat5 ? `, ${lab(5)}` : ''} and ${lab(7) ?? lab(6)}.${flat5 ? ` The ♭5 is what separates it from ${display(c.root)}${qid === 'm7b5' ? 'm7' : 'm6'}.` : ''}`,
     playVoicing: here,
   };
 }
@@ -171,17 +179,24 @@ function morphPrompt(itemId: string, rng: Rng): Prompt {
   const a = chord(root, from), b = chord(root, to);
   const A = shells(a).filter((v) => !v.variant?.includes('add'));
   const rs = pick([0, 1], rng);
-  const src = A.find((v) => v.rootString === rs) ?? A[0];
-  const family = src.variant!;
-  const B = shells(b).filter((v) => v.variant === family);
-  const dst = B.find((v) => Math.abs((v.frets.find((f) => f !== null) ?? 0) - (src.frets.find((f) => f !== null) ?? 0)) <= 2) ?? B[0];
-  const sp = fretsOf(src), dp = fretsOf(dst);
-  const moved = dp.filter((x) => !sp.some((y) => samePos(x, y)));
+  // a shell has no 5th, so becoming m7♭5 means adding the ♭5 to it
+  const adds = to === 'm7b5';
+  const near = (v: Voicing) => shells(b).filter((x) => x.variant === (adds ? `${v.variant} add♭5` : v.variant) && Math.abs(lowFret(x) - lowFret(v)) <= 2);
+  const usable = A.filter((v) => near(v).length > 0);
+  const src = usable.find((v) => v.rootString === rs) ?? usable[0];
+  const dst = near(src)[0];
+  const sp = fretsOf(src);
+  const movesTo = (ps: Pos[]) => ps.filter((x) => !sp.some((y) => samePos(x, y)));
+  const moved = movesTo(fretsOf(dst));
+  const plain = adds ? shells(b).find((x) => x.variant === src.variant && x.frets[x.rootString] === src.frets[src.rootString]) : undefined;
+  const alternatives = [moved, ...(plain ? addFlat5(plain, pc(root)).map(movesTo) : [])].filter((x) => x.length === moved.length);
+  const n = moved.length - (adds ? 1 : 0);
+  const steps = [n === 1 ? 'one note moves' : n === 2 ? 'two notes move' : '', adds ? 'the ♭5 is added' : ''].filter(Boolean).join(' and ');
   const nm = chordName(b);
   return {
-    drill: 'morph', itemId, kind: 'build', all: [], alternatives: [moved], needed: moved.length, given: sp, chord: b,
-    text: `${chordName(a)} shell shown. Make it ${nm}`,
-    explain: `${chordName(a)} to ${nm}: ${moved.length === 1 ? 'one note moves' : 'two notes move'}.`, playVoicing: dst,
+    drill: 'morph', itemId, kind: 'build', all: [], alternatives, needed: moved.length, given: sp, chord: b,
+    text: n === 0 ? `${chordName(a)} shell shown. Add the note that makes it ${nm}` : `${chordName(a)} shell shown. Make it ${nm}${adds ? ', ♭5 included' : ''}`,
+    explain: `${chordName(a)} to ${nm}: ${steps}.`, playVoicing: dst,
   };
 }
 

@@ -8,7 +8,7 @@ import { type Slot, labBpm, labFamily, labKey, labPattern, labSlots } from '../.
 import { type Voicing, type Family } from '../../guitar/fretboard';
 import { transitionCost } from '../../guitar/voiceLeading';
 import { voiceLead } from '../../guitar/voiceLeading';
-import { voicingsFor } from '../../guitar/voicings';
+import { playable } from '../../guitar/voicings';
 import type { Chord } from '../../theory/chords';
 import { pc } from '../../theory/pitch';
 
@@ -17,18 +17,12 @@ export const labClick = signal(true);
 export const labDrone = signal(false);
 export const labPlayhead = signal(-1);
 
-/** Shells need a 7th; plain triads fall back to triad voicings, then CAGED. */
-const FALLBACK: Family[] = ['triad', 'caged', 'drop2'];
-function pool(c: Chord, family: Family): Voicing[] {
-  for (const f of [family, ...FALLBACK]) { const v = voicingsFor(c, f); if (v.length) return v; }
-  return [];
-}
 const nearest = (all: Voicing[], prev: Voicing | null) => (prev ? all.reduce((a, b) => (transitionCost(prev, b) < transitionCost(prev, a) ? b : a)) : all[0]);
 
 let last: Voicing | null = null;
 /** Voicing for a one-off preview: nearest to the previous one played. */
 export function previewVoicing(c: Chord, family: Family): Voicing | null {
-  const all = pool(c, family);
+  const all = playable(c, family);
   if (!all.length) return null;
   return last ? nearest(all, last) : voiceLead([c], { family, startFret: 3 })[0] ?? all[0];
 }
@@ -48,9 +42,9 @@ export function voicingsForSlots(slots: Slot[], family: Family): (Voicing | null
   base.forEach((v, i) => {
     const f = slots[i].family;
     const prev = out[i - 1] ?? null;
-    if (f && f !== family) { const all = pool(slots[i].chord, f); out.push(all.length ? nearest(all, prev) : v); }
+    if (f && f !== family) { const all = playable(slots[i].chord, f); out.push(all.length ? nearest(all, prev) : v); }
     else if (v) out.push(v);
-    else { const all = pool(slots[i].chord, family); out.push(all.length ? nearest(all, prev) : null); }
+    else { const all = playable(slots[i].chord, family); out.push(all.length ? nearest(all, prev) : null); }
   });
   return out;
 }

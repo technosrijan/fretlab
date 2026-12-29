@@ -3,6 +3,7 @@ import { Sheet } from '../../app/Sheet';
 import { toast } from '../../app/Toast';
 import { APP_VERSION } from '../../app/version';
 import { Field, Segmented, Toggle } from '../../ui/Controls';
+import { bankStatus } from '../../audio/banks';
 import { TONE_IDS, type ToneId } from '../../audio/instruments';
 import { DEFAULT_SETTINGS, settings } from '../../state/settings';
 import { backupFilename, exportAll, importAll, summarize, validateBackup } from '../../store/backup';
@@ -41,6 +42,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
     } catch { toast('This file is not a FretLab backup.'); }
     (e.target as HTMLInputElement).value = '';
   };
+  const guitar = bankStatus('guitar');
   const standalone = (navigator as unknown as { standalone?: boolean }).standalone || matchMedia('(display-mode: standalone)').matches;
 
   return (
@@ -94,6 +96,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <li class="row between"><span>Version</span><span class="mono">{APP_VERSION}</span></li>
         <li class="row between"><span>Installed to Home Screen</span><span class="mono">{standalone ? 'Yes' : 'No'}</span></li>
         <li class="row between"><span>Works offline</span><span class="mono">{navigator.serviceWorker?.controller ? 'Yes' : 'Not yet'}</span></li>
+        <li class="row between"><span>Guitar recordings</span><span class="mono" id="guitar-status">{guitar.state === 'ready' ? 'Ready' : guitar.state === 'error' ? 'Not loaded' : `Loading ${guitar.pct}%`}</span></li>
         <li class="row between"><span>Storage</span><span class="mono">{!storeInfo.persistent ? 'Memory only' : persisted ? 'Protected' : 'Standard'}</span></li>
       </ul>
       {!standalone && <p class="hint">On iPhone, tap Share, then Add to Home Screen. Opened from the Home Screen it keeps its data longer and works offline.</p>}

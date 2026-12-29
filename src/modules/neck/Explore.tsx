@@ -5,7 +5,7 @@ import { labChords as labChordsSig, labKey, labSlots, neckAdhoc } from '../../st
 import { type Family, type Voicing, toMidi } from '../../guitar/fretboard';
 import { TUNING } from '../../guitar/tuning';
 import { voicingsForSlots } from '../lab/playback';
-import { voicingsFor } from '../../guitar/voicings';
+import { playable } from '../../guitar/voicings';
 import { analyzeChord } from '../../theory/analyze';
 import { type Chord, chordName, chordPcs, chordTones, diatonic } from '../../theory/chords';
 import { identify } from '../../theory/identify';
@@ -37,7 +37,7 @@ export function Explore({ width, viewportH }: { width: number; viewportH: number
   const labVoicings = useMemo(() => (sel === 'lab' ? voicingsForSlots(labSlots.value, neckVoicing.value === 'all' ? 'shell' : neckVoicing.value) : []), [sel, labChords, neckVoicing.value]);
   const chord: Chord | null = sel === 'none' ? null : sel === 'lab' ? labChords[labStep.value] ?? null : sel === 'adhoc' ? neckAdhoc.value : dia[sel].chord;
   const fam = neckVoicing.value;
-  const voicings: Voicing[] = chord && fam !== 'all' ? (sel === 'lab' ? [labVoicings[labStep.value]].filter(Boolean) as Voicing[] : voicingsFor(chord, fam)) : [];
+  const voicings: Voicing[] = chord && fam !== 'all' ? (sel === 'lab' ? [labVoicings[labStep.value]].filter(Boolean) as Voicing[] : playable(chord, fam)) : [];
   const voicing = voicings.length ? voicings[neckVoicingIdx.value % voicings.length] : null;
 
   const tapped = neckTapped.value;
@@ -101,7 +101,7 @@ export function Explore({ width, viewportH }: { width: number; viewportH: number
         {chord && (
           <p class="hint" style="margin:0">
             <ChordName chord={chord} delta={s.delta} /> · <Numeral n={numeral(k, chord)} delta={s.delta} />
-            {showVoicing ? ` · ${showVoicing.variant ?? showVoicing.family}${voicings.length > 1 ? ` ${neckVoicingIdx.value % voicings.length + 1}/${voicings.length}` : ''}` : ''}
+            {showVoicing ? ` · ${showVoicing.variant ?? (showVoicing.family === 'rooted' ? 'root in the bass' : showVoicing.family)}${voicings.length > 1 ? ` ${neckVoicingIdx.value % voicings.length + 1}/${voicings.length}` : ''}` : ''}
           </p>
         )}
       </div>

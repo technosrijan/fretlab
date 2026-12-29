@@ -11,7 +11,7 @@ import { KeyPicker, keyLabel } from '../../ui/KeyPicker';
 import { haptic } from '../../ui/haptics';
 import { settings } from '../../state/settings';
 import { type Slot, labBpm, labFamily, labKey, labPattern, labSlots } from '../../state/lab';
-import { type Analysis, analyze } from '../../theory/analyze';
+import { analyze } from '../../theory/analyze';
 import { type Chord, chordTones, diatonic } from '../../theory/chords';
 import { type Key } from '../../theory/keys';
 import { keyNotes } from '../../theory/keys';
@@ -24,6 +24,7 @@ import { neckChord, neckKey, neckVoicing, labStep } from '../neck/state';
 import { History, MAX_SLOTS, changeKey, keyFromString, keyString, loadPreset, slotFromString, slotString, summaryLine } from './model';
 import { BpmSheet, EditorSheet, PaletteSheet, PresetsSheet, TypeSheet, listSaved } from './LabSheets';
 import { labClick, labDrone, labLoop, labPlayhead, playChordNow, playProgression, setDrone, stopProgression, syncDroneKey } from './playback';
+import { statusTag } from './tags';
 import { useLongPress } from './useLongPress';
 import { getStore } from '../../store/persist';
 import type { SavedProgression } from '../../store/schema';
@@ -33,16 +34,6 @@ type Snap = { key: Key; slots: Slot[] };
 const history = new History<Snap>();
 const FN_INK: Record<string, string> = { T: 'var(--ink)', PD: 'var(--cobalt)', D: 'var(--vermilion)', B: 'var(--ochre)', X: 'var(--crimson)' };
 
-const TAGS: Record<string, string> = {
-  diatonic: 'DIATONIC', 'diatonic-color': 'DIATONIC', neapolitan: 'NEAPOLITAN', 'tritone-sub': 'SUBV7', 'passing-dim': 'PASSING °7', 'chromatic-mediant': 'CHROMATIC MEDIANT', outside: 'OUTSIDE',
-};
-export function statusTag(a: Analysis): string {
-  const lab = a.label.split(' ')[0];
-  if (a.status === 'secondary') return `${lab} → ${a.resolves === false ? "DOESN'T RESOLVE" : 'RESOLVES'}`;
-  if (a.status === 'borrowed') return `BORROWED · ${(a.source ?? '').toUpperCase()}`;
-  if (a.status === 'tritone-sub') return lab.replace(/^sub/i, 'SUB');
-  return TAGS[a.status] ?? a.status.toUpperCase();
-}
 const DEG = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'];
 const inKeyPcs = (k: Key) => new Set([...keyNotes(k), ...(k.mode === 'minor' ? keyNotes(k, 'harmonicMinor') : [])].map(pc));
 
@@ -198,7 +189,7 @@ export function LabScreen() {
                 onPointerDown={onDown(i)} onPointerMove={onMove} onPointerUp={onUp(i)} onPointerCancel={() => { drag.current = null; setDragFrom(-1); }} onContextMenu={(e) => e.preventDefault()}>
                 <span class={`bar ${out ? 'hatch' : ''}`} style={outline ? `background:none;border:1.5px solid ${ink}` : out ? '' : `background:${ink}`} />
                 {playhead === i && running && <span class="playhead" />}
-                <Numeral n={numeral(k, sl.chord)} delta={s.delta} />
+                <Numeral n={a.numeral} delta={s.delta} />
                 <span class="cn" style={playhead === i && running ? 'color:var(--signal)' : ''}><ChordName chord={sl.chord} delta={s.delta} /></span>
                 <span class="mono beats">{sl.beats}</span>
               </button>

@@ -6,6 +6,7 @@ import { EarScreen } from '../modules/ear/EarScreen';
 import { TodayScreen } from '../modules/today/TodayScreen';
 import { FirstRun } from '../modules/today/FirstRun';
 import { SessionBar } from './SessionBar';
+import { SoundBar } from './SoundBar';
 import { Tour } from './Tour';
 import { NeckScreen } from '../modules/neck/NeckScreen';
 import { useEffect, useState } from 'preact/hooks';
@@ -22,6 +23,7 @@ export function App() {
   return (
     <div class="shell">
       {tab.value === 'neck' ? <NeckScreen /> : tab.value === 'lab' ? <LabScreen /> : tab.value === 'ear' ? <EarScreen /> : <TodayScreen />}
+      <SoundBar />
       <SessionBar />
       <TabBar />
       <FirstRun />

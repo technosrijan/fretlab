@@ -22,7 +22,6 @@ export function WelcomeSheet({ startText, onStart, onPractice }: { startText: st
       <h2 class="title" style="margin:0 0 var(--s3)">Qualities</h2>
       <p style="margin:0 0 var(--s3)">Train your ear to hear chord quality: maj7 against min7, suspensions, diminished, 9ths, 13ths, on real piano and guitar recordings. The root moves every question, so you learn the colour, not the pitch.</p>
       <Legend />
-      <p class="hint">Progress from ChordLab does not carry over; this starts fresh.</p>
       <div class="stack"><button class="btn primary" id="q-start" onClick={onStart}>{startText}</button><button class="btn" onClick={onPractice}>Free practice library</button></div>
     </Sheet>
   );

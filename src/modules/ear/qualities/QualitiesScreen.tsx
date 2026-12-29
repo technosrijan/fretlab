@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { signal } from '@preact/signals';
 import { audio } from '../../../audio/engine';
 import { TONES, TONE_IDS, type ToneId } from '../../../audio/instruments';
 import { audioSick } from '../../../audio/state';
@@ -15,7 +14,10 @@ import { chord as mkChord } from '../../../theory/chords';
 import { QUALITIES } from '../../../theory/qualities';
 import { key as mkKey } from '../../../theory/keys';
 import { spellPc } from '../../../theory/spelling';
-import { voicingsFor } from '../../../guitar/voicings';
+import { rooted } from '../../../guitar/voicings';
+import { lowFret } from '../../../guitar/fretboard';
+import { bankStatus } from '../../../audio/banks';
+import { healReplay, onControl } from '../../../audio/heal';
 import { BY, FAMS, LEVELS, PRESETS, ROUND, ROOT_HI, ROOT_LO, fullName, rootName } from './data';
 import { difficulty, finishRound, midisFor, pickChord, pickRoot, points, record, timeLimit } from './logic';
 import { patchQ, qdata } from './store';
@@ -33,20 +35,21 @@ const fresh = (): G => ({
   mode: 'career', level: 1, stackId: 'jazz', pool: LEVELS[0].pool.slice(), started: false, score: 0, shown: 0, streak: 0, answered: 0, correct: 0, round: [],
   q: null, phase: 'idle', lastId: '', lastRoot: -1, limit: 10, rem: 10, run: false, startAt: 0, last: 0, hot: 0,
 });
-const toneProgress = signal(0);
-audio.onProgress = () => { toneProgress.value++; };
+/** The stack to practise: a saved custom one if that is what was last used. */
+const stackOf = (d: { last: { stack: string }; custom: string[] }) =>
+  (d.last.stack === 'custom' && d.custom.length > 1 ? { id: 'custom', pool: d.custom } : PRESETS.find((x) => x.id === d.last.stack) ?? PRESETS[0]);
 
-/** Nearest playable guitar voicing for a quality at a root (Settings › Guitar voicings). */
-function guitarVoicing(id: string, root: number) {
+/** A real grip for a quality at a root, root lowest and every naming tone in it (Settings › Guitar voicings). */
+export function guitarVoicing(id: string, root: number) {
   const q = QUALITIES.find((x) => x.chordlabId === id);
   if (!q) return null;
   const c = mkChord(spellPc(root % 12, mkKey('C', 'major')), q.id);
-  for (const f of ['shell', 'drop2', 'triad', 'caged'] as const) { const v = voicingsFor(c, f); if (v.length) return { v: v[0], c }; }
-  return null;
+  const all = rooted(c), low = all.filter((v) => v.rootString <= 1);
+  const v = (low.length ? low : all).reduce((a, b) => (Math.abs(lowFret(b) - 5) < Math.abs(lowFret(a) - 5) ? b : a));
+  return { v, c };
 }
 
 export function QualitiesScreen({ onBack }: { onBack: () => void }) {
-  void toneProgress.value;
   const g = useRef<G>(fresh()).current;
   const [, setN] = useState(0);
   const rr = () => setN((n) => n + 1);
@@ -93,7 +96,7 @@ export function QualitiesScreen({ onBack }: { onBack: () => void }) {
     audio.unlock(true);
     let r: { onset: number; total: number };
     const gv = S.guitarVoicings ? guitarVoicing(id, root) : null;
-    if (gv) r = audio.playVoicing(gv.v, { tone: 'guitar', dir: S.arp ? 'arp' : 'block' });
+    if (gv) r = audio.playVoicing(gv.v, { tone: 'guitar', dir: S.arp ? 'arp' : 'down' });
     else r = audio.play(midisFor(id, root), S.arp ? 'arp' : 'block', tone);
     setSounding(true); clearTimeout(pulse.current); pulse.current = window.setTimeout(() => setSounding(false), Math.max(300, r.total * 800));
     return r;
@@ -101,11 +104,13 @@ export function QualitiesScreen({ onBack }: { onBack: () => void }) {
 
   /* ---------- flow ---------- */
   const begin = () => {
+    // guitar grips are played on the guitar whatever instrument is chosen below
+    const tone = S.guitarVoicings ? 'guitar' : settings().value.qualitiesTone;
     if (audio.ready(tone)) { next(); return; }
     g.phase = 'loading'; rr();
     audio.load(tone).then(() => { if (g.phase === 'loading') next(); }, () => {
       toast(`${TONES[tone].name} samples unavailable. Using Keys.`);
-      settings().value = { ...settings().value, qualitiesTone: 'keys' }; if (g.phase === 'loading') next();
+      if (!S.guitarVoicings) settings().value = { ...settings().value, qualitiesTone: 'keys' }; if (g.phase === 'loading') next();
     });
   };
   const resetSession = () => {
@@ -180,7 +185,7 @@ export function QualitiesScreen({ onBack }: { onBack: () => void }) {
   };
   const replay = () => {
     audio.unlock(true);
-    if (!g.started) { if (!S.zen || true) { const lv = d.last.mode === 'career' ? Math.min(d.last.level, d.unlocked) : 1; if (d.last.mode === 'practice') { const p = PRESETS.find((x) => x.id === d.last.stack) ?? PRESETS[0]; startPractice(p.id, p.pool); } else startCareer(lv); } return; }
+    if (!g.started) { if (!S.zen || true) { const lv = d.last.mode === 'career' ? Math.min(d.last.level, d.unlocked) : 1; if (d.last.mode === 'practice') { const p = stackOf(d); startPractice(p.id, p.pool); } else startCareer(lv); } return; }
     if (g.phase === 'loading') return;
     if (!g.q) { next(); return; }
     playChord(g.q.id, g.q.root);
@@ -192,10 +197,19 @@ export function QualitiesScreen({ onBack }: { onBack: () => void }) {
   };
 
   /* ---------- lifecycle ---------- */
+  // a sheet opened over a finished question holds the next one back; closing it carries on
+  useEffect(() => {
+    if (sheet !== null || g.phase !== 'correct' || !qdata().value.settings.auto) return;
+    clearTimeout(adv.current);
+    adv.current = window.setTimeout(() => { if (!sheetOpen.current && g.phase === 'correct') next(); }, 700);
+  }, [sheet]);
+  const healRef = useRef<(e: Event) => void>(() => {});
+  healRef.current = (e) => { if (g.phase === 'ask' && g.q && !sheetOpen.current && !onControl(e)) playChord(g.q.id, g.q.root); };
+  useEffect(() => { const f = (e: Event) => healRef.current(e); healReplay.current = f; return () => { if (healReplay.current === f) healReplay.current = null; }; }, []);
   useEffect(() => {
     if (!qdata().value.welcomed) setSheet('welcome');
     else if (d.last.mode === 'career') { g.level = Math.min(d.last.level, d.unlocked); g.pool = LEVELS[g.level - 1].pool.slice(); }
-    else { const p = PRESETS.find((x) => x.id === d.last.stack) ?? PRESETS[0]; g.mode = 'practice'; g.stackId = p.id; g.pool = p.pool.slice(); }
+    else { const p = stackOf(d); g.mode = 'practice'; g.stackId = p.id; g.pool = p.pool.slice(); }
     rr();
     return () => { cancelAnimationFrame(raf.current); clearTimeout(adv.current); clearTimeout(pulse.current); g.run = false; audio.stopAll('music', 0.05); };
   }, []);
@@ -220,7 +234,7 @@ export function QualitiesScreen({ onBack }: { onBack: () => void }) {
   const freshIds = g.mode === 'career' ? LEVELS[g.level - 1].fresh : [];
   const acc = g.answered ? `${Math.round((100 * g.correct) / g.answered)}%` : '–';
   const startText = Object.keys(d.stats).length ? `Continue career · level ${Math.min(d.last.level, d.unlocked)}` : 'Start career · level 1';
-  const bank = audio.bank(tone);
+  const needs = S.guitarVoicings ? 'guitar' : tone, bank = bankStatus(needs);
   const ringInk = showing ? ink(q!.id) : sounding ? 'var(--signal)' : 'var(--rule)';
   const showOnNeck = (id: string, root: number) => {
     const qq = QUALITIES.find((x) => x.chordlabId === id); if (!qq) return;
@@ -250,7 +264,7 @@ export function QualitiesScreen({ onBack }: { onBack: () => void }) {
       <div class="qstage">
         <button class="replay" id="q-replay" aria-label="Play chord" onClick={replay} style={`border-color:${ringInk}`}><Icon name="play" size={34} /></button>
         <div class="fb" id="q-feedback" aria-live="polite">
-          {g.phase === 'loading' ? <><p>Loading {TONES[tone].name.toLowerCase()} recordings, {bank ? Math.round((100 * bank.got) / bank.total) : 0}%.</p><p class="hint">One-time download, then it works offline.</p></>
+          {g.phase === 'loading' ? <><p>Loading {TONES[needs].name.toLowerCase()} recordings, {bank.pct}%.</p><p class="hint">One-time download, then it works offline.</p></>
             : !g.started || !q ? <><p>Tap the circle to begin.</p><Legend /></>
             : g.phase === 'ask' ? (audioSick.value ? <><p>iOS paused the sound. Tap anywhere to bring it back.</p><p class="hint">The timer is paused.</p></> : <><p>Listen. What is the chord quality?</p><Legend /></>)
             : g.phase === 'correct' ? <>
@@ -290,7 +304,7 @@ export function QualitiesScreen({ onBack }: { onBack: () => void }) {
           })}
         </div>
         <div class="tones" role="group" aria-label="Instrument">
-          {TONE_IDS.map((id) => { const b = audio.bank(id); const loading = b && b.state === 'loading'; return <button key={id} aria-pressed={id === tone} onClick={() => chooseTone(id)}>{TONES[id].name}{loading ? ` ${Math.round((100 * b.got) / b.total)}%` : ''}</button>; })}
+          {TONE_IDS.map((id) => { const b = bankStatus(id); return <button key={id} aria-pressed={id === tone} onClick={() => chooseTone(id)}>{TONES[id].name}{b.state === 'loading' ? ` ${b.pct}%` : ''}</button>; })}
         </div>
       </div>
 

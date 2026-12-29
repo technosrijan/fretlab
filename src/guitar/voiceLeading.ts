@@ -1,6 +1,6 @@
 import type { Chord } from '../theory/chords';
 import { type Family, type Voicing, lowFret } from './fretboard';
-import { voicingsFor } from './voicings';
+import { playable } from './voicings';
 
 export function transitionCost(a: Voicing, b: Voicing): number {
   let cost = 0;
@@ -15,8 +15,10 @@ export function transitionCost(a: Voicing, b: Voicing): number {
   return cost;
 }
 
-function candidates(c: Chord, family: Family, startFret: number): Voicing[] {
-  const all = voicingsFor(c, family);
+function candidates(c: Chord, family: Family, startFret: number, low: boolean): Voicing[] {
+  const every = playable(c, family);
+  const onLow = low ? every.filter((v) => v.frets[0] !== null || v.frets[1] !== null) : every;
+  const all = onLow.length ? onLow : every;
   let win = all.filter((v) => lowFret(v) >= startFret - 3 && lowFret(v) <= startFret + 5);
   // Widen the window rather than fail when a chord has no voicing nearby.
   for (let w = 1; win.length === 0 && w <= 16; w++) {
@@ -25,11 +27,12 @@ function candidates(c: Chord, family: Family, startFret: number): Voicing[] {
   return win;
 }
 
-/** One voicing per chord, minimising total transition cost (Viterbi). Returns null entries for chords with no voicing. */
-export function voiceLead(chords: Chord[], opts: { family?: Family; startFret?: number } = {}): (Voicing | null)[] {
+/** `lowBass` keeps the bass on the two low strings, so the ear can find it.
+ *  One voicing per chord, minimising total transition cost (Viterbi). Returns null entries for chords with no voicing. */
+export function voiceLead(chords: Chord[], opts: { family?: Family; startFret?: number; lowBass?: boolean } = {}): (Voicing | null)[] {
   const family = opts.family ?? 'shell';
   const start = opts.startFret ?? 3;
-  const layers = chords.map((c) => candidates(c, family, start));
+  const layers = chords.map((c) => candidates(c, family, start, !!opts.lowBass));
   const result: (Voicing | null)[] = chords.map(() => null);
   // Treat chords without candidates as breaks: solve each run of playable chords independently.
   let i = 0;

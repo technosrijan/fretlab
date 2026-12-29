@@ -1,6 +1,6 @@
 import { type Chord, chordPcs } from '../../../theory/chords';
 import { type Key } from '../../../theory/keys';
-import { numeral, numeralText } from '../../../theory/numerals';
+import { numeralText, tokenNumeral } from '../../../theory/numerals';
 import { parseNumeral } from '../../../theory/parse';
 import { PRESETS } from '../../lab/model';
 
@@ -87,5 +87,5 @@ export function makeProgQuestion(level: number, k: Key, rnd: () => number, pick:
 /** Same chord in this key regardless of how the numeral is spelled. */
 export const sameChord = (a: Chord, b: Chord) => a.root.letter === b.root.letter && a.root.acc === b.root.acc && a.quality === b.quality;
 export const tokenChord = (k: Key, t: string): Chord => { const r = parseNumeral(t, k); if (!('chord' in r)) throw new Error(t); return r.chord; };
-export const tokenText = (k: Key, t: string) => numeralText(numeral(k, tokenChord(k, t)));
+export const tokenText = (k: Key, t: string) => numeralText(tokenNumeral(k, t, tokenChord(k, t)));
 export { chordPcs };

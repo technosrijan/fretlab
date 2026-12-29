@@ -301,12 +301,12 @@ export class AudioEngine implements VoiceHost {
     return { onset: onset + 0.05, total, tone: id };
   }
 
-  /** ChordLab's play(): stops the previous chord first. Stays available unchanged for Qualities. */
+  /** Plays a chord for Qualities: stops the previous one first. Even a block chord is rolled slightly, as hands do. */
   play(midis: number[], mode: 'arp' | 'strum' | 'block', toneId: ToneId) {
     this.unlock(false);
     if (!this.hasCtx) return { onset: 0, total: 0 };
     this.stopAll('music', 0.05);
-    const dir: StrumDir = mode === 'arp' ? 'arp' : mode === 'block' ? 'block' : 'down';
+    const dir: StrumDir = mode === 'arp' ? 'arp' : 'down';
     return this.scheduleNotes(midis.map((midi) => ({ midi })), this.ctx.currentTime + 0.045, { tone: toneId, dir });
   }
   /** Plays a real guitar voicing, tagging each note with its string for the neck animation. */

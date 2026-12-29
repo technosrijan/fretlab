@@ -1,13 +1,14 @@
 import { MAX_FRET, TUNING, midiAt } from './tuning';
 
-export type Family = 'shell' | 'drop2' | 'drop3' | 'triad' | 'caged';
+/** 'rooted' is the playback family: the chord's bass at the bottom and every tone that names the chord above it. */
+export type Family = 'shell' | 'drop2' | 'drop3' | 'triad' | 'caged' | 'rooted';
 
 export interface Voicing {
   frets: (number | null)[];       // index 0 = string 6
   intervals: (string | null)[];   // degree label per sounding string ("1", "♭3", "♭7")
   rootString: number;             // index into TUNING
   family: Family;
-  inversion: number;              // 0..3
+  inversion: number;              // 0..3, by the note in the bass: 0 root, 1 third, 2 fifth, 3 seventh
   span: number;                   // max − min of fretted notes (open strings excluded)
   stretch?: boolean;              // span 5, CAGED barre forms only
   variant?: string;               // e.g. 'add♭5', 'C-shape'
