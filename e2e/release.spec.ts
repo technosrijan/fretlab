@@ -115,12 +115,13 @@ test('a round, a sheet with a close button, and a set that is waiting after a re
   await page.locator('#sess-end').click(); await expect(page.locator('#sess-done')).toContainText('Set done'); await shot(page, '20-set-done'); await sane(page, 'set done');
 });
 
-test("Settings and every sheet in Lab stay plain", async ({ page }) => {
+test('Settings and every sheet in Lab stay plain', async ({ page }) => {
   await with11(page);
   await page.locator('#open-settings').click(); await sane(page, 'settings'); await page.locator('.sheetx').click();
   await tab(page, 'Lab');
-  if (!(await page.locator('.timeline .slot:not(.add)').count())) await page.locator('.slot.add').click();
-  if (!(await page.locator('#edit-chord').isVisible())) await page.locator('.timeline .slot:not(.add)').first().click();
+  if (!(await page.locator('[data-slot]').count())) { const tile = page.locator('.dia .dtile').first(); await tile.click(); await tile.click(); }
+  await expect(page.locator('[data-slot]').first()).toBeVisible();
+  if (!(await page.locator('#edit-chord').isVisible())) await page.locator('[data-slot]').first().click();
   for (const [id, name] of [['edit-chord', 'edit chord'], ['lab-key', 'key'], ['open-palette', 'borrow'], ['bpm', 'tempo'], ['lab-menu', 'menu']]) {
     await page.locator(`#${id}`).click(); await expect(page.locator('.sheet')).toBeVisible(); await shot(page, `25-lab-${id}`); await sane(page, `lab ${name}`);
     await page.locator('.sheetx').click(); await expect(page.locator('.sheet')).toHaveCount(0);
