@@ -15,6 +15,11 @@ import { levelOf, setLevel } from '../../neck/state';
 import { type Check, placed, startCheck, stepCheck } from '../../../learn/placement';
 import { MAJOR_KEY_NAMES, MINOR_KEY_NAMES, keyFromName } from './degrees';
 import { playCadence, seq, stopMusic } from './sound';
+import { dayKeyIn, home } from '../../../learn/home';
+import { earKey } from '../../../ui/palette';
+import { Climb } from '../../../ui/motif/Climb';
+import { heroOf } from '../../../ui/motif/hero';
+import { pc } from '../../../theory/pitch';
 import { bankStatus, whenReady } from '../../../audio/banks';
 import { healReplay, onControl } from '../../../audio/heal';
 
@@ -63,6 +68,7 @@ export function FunctionalEar<Q>({ spec, onBack }: { spec: Spec<Q>; onBack: () =
   const g = st.current;
   const adv = useRef(0);
   const raf = useRef(0);
+  const opened = useRef(true);
   const [sheet, setSheet] = useState<null | 'levels' | 'summary'>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
 
@@ -85,7 +91,9 @@ export function FunctionalEar<Q>({ spec, onBack }: { spec: Spec<Q>; onBack: () =
   const roundKey = (): Key => {
     const mode = spec.modeOf(asked());
     const names = mode === 'major' ? MAJOR_KEY_NAMES : MINOR_KEY_NAMES;
-    const n = model.pickKey(names); model.exposeKey(n);
+    // the first question after opening an exercise is in the day's key; after that the least heard keys come up
+    const n = opened.current ? dayKeyIn(names) : model.pickKey(names);
+    opened.current = false; model.exposeKey(n);
     return keyFromName(n, mode);
   };
 
@@ -161,28 +169,38 @@ export function FunctionalEar<Q>({ spec, onBack }: { spec: Spec<Q>; onBack: () =
   const asking = g.phase === 'ask' || g.phase === 'done';
   const Ans = spec.Answer as (p: AnswerProps<Q>) => ComponentChildren as unknown as (p: AnswerProps<Q> & { key?: number }) => preact.JSX.Element;
   const r = g.result;
+  // while a question is open its own key gives the colour; before and after, it is the day's
+  const keyPc = asking && g.key ? pc(g.key.tonic) : null;
+  useEffect(() => { earKey.value = keyPc; }, [keyPc]);
+  const head = (
+    <div class="row between exhead">
+      <button class="back" onClick={onBack}><Icon name="back" /> Ear</button>
+      <button class="btn small" id="f-level" onClick={() => setSheet('levels')}>{g.check ? 'Finding your level' : `Level ${level} · ${spec.levels[level - 1]}`}</button>
+    </div>
+  );
   return (
     <div class="qscreen functional">
-      <div class="row between" style="padding:var(--s4) var(--margin) 0;flex-wrap:nowrap">
-        <button class="back" onClick={onBack}><Icon name="back" /> Ear</button>
-        <button class="btn small" id="f-level" onClick={() => setSheet('levels')}>{g.check ? 'Finding your level' : `Level ${level} · ${spec.levels[level - 1]}`}</button>
-      </div>
-      <div class="dots" aria-label="Round progress" style="padding-top:var(--s3)">
-        {Array.from({ length: ROUND_LEN }, (_, i) => <i key={i} class={i < g.results.length ? g.results[i] : asking && i === g.results.length ? 'now' : ''} />)}
-      </div>
-      <div class="fstage">
-        {!asking ? (
+      {!asking ? (
+        <div class="field topfield exstart">
+          {head}
+          <Climb tall hero={heroOf(spec.id, model.weakSpot(spec.id), home())} />
           <div class="fintro">
             <h2 class="pickname">{spec.title}</h2>
             <p class="why">{spec.prompt}</p>
             <p class="hint">{spec.intro?.(level) ?? `The key is set first with a short cadence. A round is ten questions, and naming ${Math.round(bar(level) * 100)}% of the ${spec.unit} opens the next level.`}</p>
-            <div class="introgo">
+          </div>
+          <div class="introgo">
             <button class="btn primary big" id="f-start" disabled={g.phase === 'loading'} onClick={() => begin()}>{g.phase === 'loading' ? `Loading guitar, ${bankStatus('guitar').pct}%` : 'Start round'}</button>
             {lv.unlocked < top && <button class="btn big" id="f-check" disabled={g.phase === 'loading'} onClick={() => begin(true)}>Find my level in ten questions</button>}
-            </div>
           </div>
-        ) : (
-          <>
+        </div>
+      ) : (
+        <>
+          {head}
+          <div class="dots" aria-label="Round progress" style="padding-top:var(--s3)">
+            {Array.from({ length: ROUND_LEN }, (_, i) => <i key={i} class={i < g.results.length ? g.results[i] : i === g.results.length ? 'now' : ''} />)}
+          </div>
+          <div class="fstage">
             <div class="fctl row">
               <button class="btn small" id="f-replay" onClick={() => replay({ twice: true })}><Icon name="play" size={16} /> {spec.ownStage ? 'Again' : 'Replay'}</button>
               <button class="btn small" id="f-cadence" onClick={cadenceAgain}>Cadence</button>
@@ -201,9 +219,9 @@ export function FunctionalEar<Q>({ spec, onBack }: { spec: Spec<Q>; onBack: () =
             </div>}
             <div class="fanswer">{g.q && <Ans key={g.round} q={g.q} done={g.phase === 'done'} playhead={g.playhead} hintUsed={g.hint} held={sheet !== null} again={() => replay()} onResult={onResult} />}</div>
             {g.phase === 'done' && (!r?.ok || !s.autoAdvance) && <div style="padding-top:var(--s2)"><button class="btn primary" id="f-next" style="width:100%" onClick={() => nextQ(false)}>{g.results.length >= ROUND_LEN ? 'Finish' : 'Next'}</button></div>}
-          </>
-        )}
-      </div>
+          </div>
+        </>
+      )}
       {sheet === 'levels' && (
         <Sheet onClose={() => setSheet(null)}>
           <h2 class="title" style="margin:0 0 var(--s3)">{spec.title} levels</h2>

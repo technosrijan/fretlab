@@ -66,10 +66,12 @@ export function SingScreen({ onBack }: { onBack: () => void }) {
   if (ex && ms === 'live') return <Runner ex={ex} onExit={leave} onSummary={setSummary} summary={summary} setSummary={setSummary} />;
   return (
     <div class="qscreen">
-      <div class="row between" style="padding:var(--s4) var(--margin) 0"><button class="back" onClick={onBack}><Icon name="back" /> Ear</button></div>
+      <div class="field topfield exband">
+        <div class="row between exhead"><button class="back" onClick={onBack}><Icon name="back" /> Ear</button></div>
+        <h2 class="pickname">Sing</h2>
+      </div>
       <main class="screen">
-        <h2 class="title" style="margin:var(--s3) 0">Sing</h2>
-        <p class="hint" style="margin:0 0 var(--s3)">Sing a target and see how close you land. Any octave counts. FretLab listens only while this screen is open. Nothing is recorded.</p>
+        <p class="hint" style="margin:var(--s4) 0 var(--s3)">Sing a target and see how close you land. Any octave counts. FretLab listens only while this screen is open. Nothing is recorded.</p>
         {ms === 'denied' && <div class="ident" role="alert"><span>Microphone is off for FretLab. On iPhone, open Settings, Safari, Microphone, and allow this site; or use the site settings in the address bar. The rest of Ear still works.</span></div>}
         {ms === 'error' && <div class="ident" role="alert"><span>The microphone could not start on this device.</span></div>}
         <ul class="list">
