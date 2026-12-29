@@ -54,7 +54,7 @@ export function TodayScreen() {
             </div>
           )}
           <Climb hero={heroOf(skill, model.weakSpot(skill), k)} />
-          <h2 class="pickname">{SKILL_LABEL[skill]}</h2>
+          <h2 class={SKILL_LABEL[skill].length > 9 ? 'pickname long' : 'pickname'}>{SKILL_LABEL[skill]}</h2>
           {run ? (
             <>
               <p class="why">{run.away ? 'You stopped in the middle of your set' : 'Your set is running'}: {run.idx + 1} of {run.blocks.length}, {min(blockRemainingMs(run, Date.now()) / 60000)} min left in this one.</p>

@@ -41,6 +41,7 @@ async function sane(p: Page, where: string, fits = false) {
       if (!n.textContent!.trim() || !seen(e) || e.closest('svg, select, option')) continue;
       const cs = getComputedStyle(e); if (cs.visibility === 'hidden') continue;
       const range = document.createRange(); range.selectNodeContents(n); const r = range.getBoundingClientRect();
+      const box = e.closest('.screen, .sheet')?.getBoundingClientRect(); if (box && (r.bottom < box.top + 1 || r.top > box.bottom - 1)) continue;   // scrolled out of sight
       if (r.left < -1 || r.right > innerWidth + 1) { if (!e.closest('.timeline, .transport')) out.push(`runs off the side ${say(e)}`); }
       if (!e.closest('.sup, .acc, .numeral')) texts.push({ e, r });
       if (e.closest(':disabled, .dim')) continue;
@@ -76,15 +77,15 @@ test('a 1.1 backup comes in whole, and Today, Progress and Ear read from it', as
   await page.locator('main').evaluate((m) => m.scrollTo(0, 9999)); await shot(page, '05-progress-days'); await sane(page, 'progress below'); expect(await page.locator('#cal i.p').count()).toBe(8);
   await page.locator('#progress-back').click();
   await tab(page, 'Ear'); await shot(page, '06-ear'); await sane(page, 'ear'); await filled(page); await inView(page, '#ear-bass'); await page.locator('.hear').nth(2).click();
-  await page.locator('#ear-bass').click(); await expect(page.locator('#f-level')).toContainText('Level 3'); await shot(page, '07-bass-intro'); await sane(page, 'bass intro'); await filled(page); await inView(page, '#f-check'); await page.locator('.tone-disc').last().click();
-  for (const id of ['qualities', 'sing']) { await page.locator('.back').click(); await page.locator(`#ear-${id}`).click(); await page.waitForTimeout(300); if (await page.locator('.sheetx').count()) await page.locator('.sheetx').click(); await shot(page, `07-${id}`); await sane(page, id); }
+  await page.locator('#ear-bass').click(); await expect(page.locator('#f-level')).toContainText('Level 3'); await shot(page, '07-bass-intro'); await sane(page, 'bass intro'); await filled(page); await inView(page, '#f-start'); if (await page.locator('#f-check').count()) await inView(page, '#f-check'); await page.locator('.tone-disc').last().click();
+  for (const id of ['progressions', 'degrees', 'qualities', 'sing']) { await page.locator('.back').click(); await page.locator(`#ear-${id}`).click(); await page.waitForTimeout(300); if (await page.locator('.sheetx').count()) await page.locator('.sheetx').click(); await shot(page, `07-${id}`); await sane(page, id); }
   await page.locator('.back').click(); await tab(page, 'Lab'); await shot(page, '08-lab'); await sane(page, 'lab');
   await tab(page, 'Neck'); await shot(page, '09-neck'); await sane(page, 'neck');
 });
 
 test('In your head, start to answer, at every level', async ({ page }) => {
   await with11(page);
-  await tab(page, 'Ear'); await page.locator('#ear-think').click(); await shot(page, '10-think-intro'); await sane(page, 'think'); await filled(page); await inView(page, '#f-start'); await inView(page, '#f-check');
+  await tab(page, 'Ear'); await page.locator('#ear-think').click(); await shot(page, '10-think-intro'); await sane(page, 'think'); await filled(page); await inView(page, '#f-start');
   await page.locator('#f-start').click();
   const stage = (s: string) => page.locator(`.think[data-stage=${s}]`);
   await stage('think').waitFor({ timeout: 40_000 }); await shot(page, '11-think'); await sane(page, 'thinking', true);

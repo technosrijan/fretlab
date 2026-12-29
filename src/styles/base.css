@@ -329,7 +329,7 @@ input[type='range'] { accent-color: var(--signal); }
 .field { margin: 0; background: var(--field); color: var(--on-field); }
 .topfield { margin-top: calc(-1 * var(--safe-t)); padding-top: var(--safe-t); }
 .header.topfield { padding: calc(var(--safe-t) + 14px) var(--margin) 2px; flex: none; min-height: calc(var(--safe-t) + 60px); }
-.fieldtitle { font: 800 24px/28px var(--font-serif); letter-spacing: -.03em; margin-right: auto; }
+.fieldtitle { white-space: nowrap; font: 800 24px/28px var(--font-serif); letter-spacing: -.03em; margin-right: auto; }
 .header.topfield .pilot { background: var(--on-field); box-shadow: none; margin-right: var(--s3); }
 .iconbtn { width: 44px; height: 44px; display: grid; place-items: center; margin-right: -10px; border-radius: 50%; }
 .iconbtn:active { transform: scale(.9); }
@@ -368,6 +368,7 @@ input[type='range'] { accent-color: var(--signal); }
 .exstart { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .exstart .climb { flex: 1 1 0; min-height: 150px; max-height: 300px; margin: var(--s2) 0; }
 .exstart .fintro { flex: none; padding: 0 var(--margin); }
+.pickname.long, .exstart .pickname { font-size: clamp(44px, 13.2vw, 56px); }
 .exstart .pickname { margin-bottom: var(--s2); }
 .exstart .why { margin-bottom: var(--s2); }
 .exstart .introgo { margin-top: auto; padding: var(--s4) var(--margin); }

@@ -23,7 +23,7 @@ export function Climb({ hero, tall }: { hero: Hero; tall?: boolean }) {
   };
   const hit = (i: number, d: Dot) => { setOn(i); setTimeout(() => setOn(-1), 160); touch(d.midis.map((midi, k) => ({ midi, at: k * 0.03 }))); };
   const disc = (d: Dot, i: number, x: number, y: number, rr: number) => {
-    const n = [...d.label].length, fs = Math.min(rr * 1.52, (rr * 2.7) / n);
+    const n = [...d.label].length, fs = Math.min(rr * 1.52, (rr * 2.35) / n);
     return (
       <g key={i} class={`tone-disc${on === i ? ' on' : ''}`} role="button" tabIndex={0} aria-label={`Hear ${said(d.label)}`} data-label={d.label} data-pc={d.pc}
         onClick={() => hit(i, d)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(i, d); } }}>
