@@ -3,8 +3,8 @@
 Offline iPhone PWA for ear, fretboard and harmony training. Build spec: the "FretLab — Build Spec" doc.
 
 Live at **https://technosrijan.github.io/fretlab/**. Open it in Safari on the iPhone, Share, Add to Home Screen.
-The original ChordLab ear trainer was retired in 1.1.0: its training lives in Ear, Qualities. Its code is kept at the tag
-`chordlab-v3`, and https://technosrijan.github.io/fretlab/legacy/ shows a short goodbye page that clears the old offline copy.
+The original ChordLab ear trainer was retired in 1.1.0: its training lives in Ear, Qualities. Its code is at commit
+`0ca4260`, in the history of `main`, and https://technosrijan.github.io/fretlab/legacy/ shows a short goodbye page that clears the old offline copy.
 
 Version 1.1.0. Every push to `main` runs `.github/workflows/pages.yml`: tests, build (base path `/fretlab/`),
 deploy to GitHub Pages.

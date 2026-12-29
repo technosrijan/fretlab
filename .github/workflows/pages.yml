@@ -1,5 +1,5 @@
 # Builds FretLab from main and publishes it to GitHub Pages at https://technosrijan.github.io/fretlab/.
-# ChordLab was retired in 1.1.0: /fretlab/legacy/ now holds a goodbye page (public/legacy/). Its code is at the tag chordlab-v3.
+# ChordLab was retired in 1.1.0: /fretlab/legacy/ now holds a goodbye page (public/legacy/). Its code is at commit 0ca4260, in the history of main.
 name: Deploy to GitHub Pages
 
 on:

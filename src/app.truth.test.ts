@@ -11,6 +11,8 @@ const { audio } = await import('./audio/engine');
 const { GUITAR_NOTES } = await import('./audio/instruments');
 const { healReplay } = await import('./audio/heal');
 const { bankStatus, preloadTones, whenReady } = await import('./audio/banks');
+const { ALL } = await import('./modules/ear/qualities/data');
+const { midisFor } = await import('./modules/ear/qualities/logic');
 const { qdata, patchQ } = await import('./modules/ear/qualities/store');
 const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
 const tapClosest = (target: Element) => { const e = new Event('touchend'); Object.defineProperty(e, 'target', { value: target }); return e; };
@@ -54,7 +56,10 @@ describe('Qualities', () => {
   it('a sheet opened right after a correct answer does not strand the round', async () => {
     const m = await mount();
     $('#q-start').click(); await wait(40);
-    for (let i = 0; i < 9 && !$('#q-feedback').textContent!.startsWith('Correct'); i++) { $('#q-next')?.click(); await wait(30); $('.qtile').click(); await wait(30); }
+    // work out which chord was played, and tap that one
+    const heard = m.played.at(-1)!, shape = (x: number[]) => x.map((n) => n - x[0]).join();
+    const id = ALL.find((x) => shape(midisFor(x, 48)) === shape(heard))!;
+    $(`.qtile[data-id="${id}"]`).click(); await wait(30);
     expect($('#q-feedback').textContent).toMatch(/^Correct/);
     const n = answered();
     $('#q-stats').click(); await wait(2000); $('.scrim').click(); await wait(1000);
