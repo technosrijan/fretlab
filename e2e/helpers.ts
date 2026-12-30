@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { type Page, expect, test } from '@playwright/test';
 
-export const shot = async (p: Page, name: string) => { await p.waitForTimeout(450); await p.screenshot({ path: `shots/${test.info().project.name}-${name}.png` }); };
+export const shot = async (p: Page, name: string) => { if (test.info().file.endsWith('songs.spec.ts')) await outline(p, name); await p.waitForTimeout(450); await p.screenshot({ path: `shots/${test.info().project.name}-${name}.png` }); };
 /** The parts of an iPhone 15 that the test browser leaves out: the status bar and the home bar. */
 export const asPhone = (p: Page) => p.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.documentElement.style.setProperty('--safe-t', '59px'); document.documentElement.style.setProperty('--safe-b', '34px'); }));
 /** Today alternates Bass with Progressions, so the checks run at noon on set days, whatever day it is outside. The clock still ticks. */
@@ -73,3 +73,33 @@ export async function sane(p: Page, where: string, fits = false) {
 export const filled = async (p: Page) => { const f = await p.locator('.topfield').evaluate((e) => { const r = e.getBoundingClientRect(), t = e.querySelector('h1, .back')!.getBoundingClientRect(); return { top: r.top, left: r.left, wide: r.width === innerWidth, text: t.top }; }); expect(f).toMatchObject({ top: 0, left: 0, wide: true }); expect(f.text).toBeGreaterThanOrEqual(59); };
 export const inView = async (p: Page, sel: string) => { const b = (await p.locator(sel).first().boundingBox())!, t = (await p.locator('.tabbar').boundingBox())!; expect(b.y, sel).toBeGreaterThanOrEqual(0); expect(b.y + b.height, `${sel} clears the tab bar`).toBeLessThanOrEqual(t.y); };
 
+/** On work branches: write what is on screen into the log as boxes and words, so a layout can be read without the pictures. */
+export async function outline(p: Page, name: string) {
+  if (!process.env.OUTLINE) return;
+  await p.waitForTimeout(400);
+  const o = await p.evaluate(() => {
+    const cx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!;
+    const hex = (c: string) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#0000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); return [...cx.getImageData(0, 0, 1, 1).data].map((v) => v.toString(16).padStart(2, '0')).join(''); };
+    const out: unknown[] = [];
+    const go = (e: Element, clip: DOMRect) => {
+      const cs = getComputedStyle(e), r = e.getBoundingClientRect(); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0 || e.matches('.bloom')) return;
+      const c = [clip.left, clip.top, clip.right, clip.bottom].map(Math.round), box = [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10), bg = hex(cs.backgroundColor), bw = parseFloat(cs.borderTopWidth), sh = /^(.+?\)) 0px 0px 0px ([\d.]+)px(?: inset)?(?:, (.+?\)) 0px 0px 0px ([\d.]+)px)?/.exec(cs.boxShadow);
+      if (r.width && r.height && r.bottom > clip.top && r.top < clip.bottom && (!bg.endsWith('00') || bw)) out.push(['b', c, box, bg, parseFloat(cs.borderTopLeftRadius) || 0, bw, bw ? hex(cs.borderTopColor) : '', sh?.[4] ? [hex(sh[3]), Number(sh[4]), Number(sh[2])] : 0, Number(cs.opacity)]);
+      if (e.tagName === 'svg') { out.push(['s', c, box, hex(cs.color)]); return; }
+      const inner = cs.overflowY !== 'visible' || cs.overflowX !== 'visible' ? new DOMRect(Math.max(clip.left, r.left), Math.max(clip.top, r.top), Math.min(clip.right, r.right) - Math.max(clip.left, r.left), Math.min(clip.bottom, r.bottom) - Math.max(clip.top, r.top)) : clip;
+      const v = e as HTMLInputElement; if (v.placeholder !== undefined && e.tagName !== 'BUTTON') out.push(['t', c, box, v.value || v.placeholder, parseFloat(cs.fontSize), Number(cs.fontWeight), hex(cs.color)]);
+      for (const n of e.childNodes) {
+        if (n.nodeType === 1) go(n as Element, inner);
+        else if (n.nodeType === 3 && n.textContent!.trim()) {
+          const t = n.textContent!, g = document.createRange(); let from = 0, y = NaN, l = 0, last = 0;
+          const put = (to: number) => { if (t.slice(from, to).trim()) out.push(['t', [inner.left, inner.top, inner.right, inner.bottom].map(Math.round), [Math.round(l * 10) / 10, Math.round(y * 10) / 10, Math.round(last * 10) / 10, 0], t.slice(from, to), parseFloat(cs.fontSize), Number(cs.fontWeight), hex(cs.color)]); };
+          for (let i = 0; i < t.length; i++) { g.setStart(n, i); g.setEnd(n, i + 1); const q = g.getBoundingClientRect(); if (!q.width) continue; if (Math.abs(q.top - y) > 2) { if (!Number.isNaN(y)) put(i); from = i; y = q.top; l = q.left; } last = q.right; }
+          put(t.length);
+        }
+      }
+    };
+    go(document.body, new DOMRect(0, 0, innerWidth, innerHeight));
+    return out;
+  });
+  console.log(`OUTLINE ${test.info().project.name} ${name} ${JSON.stringify(o)}`);
+}
