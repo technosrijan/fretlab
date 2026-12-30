@@ -163,13 +163,6 @@ export function SongScreen() {
                 {offer.inKey.length > 0 && <><p class="caption sg-cap">In {keyLabel(k!)}, with {lowName(cur.bass!, c, k!)} lowest</p><div class="sg-chords" id="chords-in">{offer.inKey.map(chip)}</div></>}
                 <p class="caption sg-cap">{k ? 'Outside the key' : `With ${lowName(cur.bass!, c)} lowest`}</p>
                 <div class="sg-chords" id="chords-out">{offer.other.map(chip)}<button class="sg-chord plain" id="any-chord" onClick={() => setOpen('any')}>Any chord</button></div>
-                {c && (
-                  <div class="sg-clues" id="clues" aria-live="polite">
-                    {loud.length > 0 && <p><span class="sg-dots">{loud.map((x) => <i key={x.pc} data-in={x.inChord} style={`--c:${noteColor(x.pc)}`}>{display(spellPc(x.pc, k ?? undefined))}</i>)}</span>{strange.length ? `Loud in this bar. ${strange.join(' and ')} ${strange.length > 1 ? 'aren’t' : 'isn’t'} in ${chordName(c)}, but it could be the tune.` : `Loud in this bar, and all in ${chordName(c)}.`}</p>}
-                    {outside(k, c) && <p>{chordName(c)} is outside {keyLabel(k!)}. Songs do that on purpose, so trust your ear.</p>}
-                    {other && <p>This part repeats bar {no(other.bar)}, where you have {barText(other.guess)}.</p>}
-                  </div>
-                )}
               </>
             )}
           </section>
@@ -177,7 +170,13 @@ export function SongScreen() {
       </main>
 
       {(k || skip) && step === 'chord' && c && (
-        <div class="sg-verdict"><button class="btn" id="not-sure" onClick={() => settle('unsure')}>Not sure</button><button class="btn primary" id="thats-it" onClick={() => settle('sure')}>That’s it</button></div>
+        <div class="sg-verdict">
+          <div class="sg-clues" id="clues" aria-live="polite">
+            {loud.length > 0 && <p><span class="sg-dots">{loud.map((x) => <i key={x.pc} data-in={x.inChord} style={`--c:${noteColor(x.pc)}`}>{display(spellPc(x.pc, k ?? undefined))}</i>)}</span>{strange.length ? `Loud in this bar. ${strange.join(' and ')} ${strange.length > 1 ? 'aren’t' : 'isn’t'} in ${chordName(c)}, but it could be the tune.` : `Loud in this bar, and all in ${chordName(c)}.`}</p>}
+            {outside(k, c) && <p>{chordName(c)} is outside {keyLabel(k!)}. Songs do that on purpose, so trust your ear.</p>}
+            {other && <p>This part repeats bar {no(other.bar)}, where you have {barText(other.guess)}.</p>}
+          </div>
+          <button class="btn" id="not-sure" onClick={() => settle('unsure')}>Not sure</button><button class="btn primary" id="thats-it" onClick={() => settle('sure')}>That’s it</button></div>
       )}
       <div class="sg-play" role="group" aria-label="Listen">
         <button class="btn primary sg-go" id="song-play" aria-label={playing ? 'Stop' : 'Play the loop'} onClick={toggle}><Icon name={playing ? 'stop' : 'play'} size={22} /></button>

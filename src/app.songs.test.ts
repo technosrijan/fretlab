@@ -51,7 +51,7 @@ describe('a chart', () => {
     await click('#song-blank');
     expect(document.documentElement.dataset.tint).toBe('ink'); expect($('#song-first')).toBeTruthy();
     await click('#first-home'); expect($<HTMLButtonElement>('#home-set').disabled).toBe(true);
-    await click('.sheet [data-pc="9"]'); await click('#home-minor'); await click('#home-set');
+    expect($<HTMLButtonElement>('#home-minor').disabled).toBe(true); await click('.sheet [data-pc="9"]'); expect($('#home-set').textContent).toBe('Pick major or minor'); await click('#home-minor'); await click('#home-set');
     expect(St.song.value!.data.key).toBeTruthy(); expect(document.documentElement.dataset.tint).toBe('day');
     expect(document.documentElement.style.getPropertyValue('--hh')).toBe(String(noteHue(9)));
     expect($('#clues')).toBeNull(); expect($<HTMLButtonElement>('#to-chord').disabled).toBe(true); expect($('#thats-it')).toBeNull();
@@ -99,6 +99,7 @@ describe('a recording', () => {
     const at = vi.spyOn(player, 'at').mockReturnValue(0); songPlaying.value = true; await wait();
     const off = [0.05, -0.03, 0.02, -0.04, 0.03];
     for (let i = 0; i < 5; i++) { at.mockReturnValue(made.lead + 2 + i * 2 + off[i]); $('#bars-tap').dispatchEvent(new Event('pointerdown', { bubbles: true })); await wait(); }
+    at.mockReturnValue(made.lead + 12); $('#bars-tap').dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); await wait(); expect($('#bars-tap').textContent).toContain('6');
     await click('#bars-use'); expect($('#bars-check').textContent).toContain('About 120 beats');
     songPlaying.value = false; await click('#bars-done');
     const g = St.song.value!.data.grid!; const m = g.marks[0], first = m.at - m.bar * m.len;

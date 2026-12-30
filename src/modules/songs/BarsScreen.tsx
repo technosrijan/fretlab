@@ -26,7 +26,7 @@ export function BarsScreen() {
   useEffect(() => () => player.stop(), []);
   useEffect(() => { if (!playing || grid) return; const t = setInterval(() => setPos(player.at()), 250); return () => clearInterval(t); }, [playing, grid]);
 
-  const tap = (e: PointerEvent) => {
+  const tap = (e: Event) => {
     if (!playing) return;
     const t = player.at(e.timeStamp); haptic();
     const fresh = taps.length && t - taps[taps.length - 1] > Math.max(6, 3 * (taps.length > 1 ? taps[1] - taps[0] : 3));
@@ -59,10 +59,10 @@ export function BarsScreen() {
           <p class="hint" id="bars-how">Start the song and count along: 1, 2, 3, 4. Tap every time you reach 1, for {NEED} bars or more. FretLab evens out your taps and moves them to the drums.</p>
           <Wave from={0} to={player.dur} h={56} onSeek={(t) => { setPos(t); setTaps([]); if (playing) player.playFrom(t); }} />
           <div class="row between" style="margin:0"><span class="hint">{clock(pos)}</span><span class="hint">Touch the wave to start somewhere else</span></div>
-          <button class="sg-tap" id="bars-tap" disabled={!playing} onPointerDown={tap}><b>{taps.length || (playing ? '1' : '')}</b><span>{!playing ? 'Press play first' : taps.length >= NEED ? 'Keep going, or use these' : taps.length ? `${NEED - taps.length} more` : 'Tap on beat 1'}</span></button>
+          <button class="sg-tap" id="bars-tap" disabled={!playing} onPointerDown={tap} onKeyDown={(e) => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) tap(e); }}><b>{taps.length || (playing ? '1' : '')}</b><span>{!playing ? 'Press play first' : taps.length >= NEED ? 'Keep going, or use these' : taps.length ? `${NEED - taps.length} more` : 'Tap on beat 1'}</span></button>
           {had && <label class="row between sg-drift"><span>Only fix the bars from here on</span><input type="checkbox" checked={drift} onChange={(e) => setDrift((e.target as HTMLInputElement).checked)} /></label>}
           <div class="sg-two">
-            <button class="btn" id="bars-play" onClick={() => (playing ? player.stop() : player.playFrom(pos))}><Icon name={playing ? 'stop' : 'play'} size={18} /> {playing ? 'Stop' : 'Play'}</button>
+            <button class="btn" id="bars-play" onClick={() => (playing ? player.stop() : player.playFrom(pos > player.dur - 2 ? 0 : pos))}><Icon name={playing ? 'stop' : 'play'} size={18} /> {playing ? 'Stop' : 'Play'}</button>
             <button class="btn primary" id="bars-use" disabled={taps.length < NEED} onClick={use}>Use my taps</button>
           </div>
           <p class="hint">Bluetooth plays late, which throws your taps off. The phone’s speaker or a cable works best for this step.</p>

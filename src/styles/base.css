@@ -440,12 +440,15 @@ input[type='range'] { accent-color: var(--signal); }
 .sg-chord { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 54px; padding: 4px 2px; border-radius: 14px; color: var(--on-field); font: 750 17px/20px var(--font-serif); letter-spacing: -.02em; touch-action: manipulation; white-space: nowrap; transition: transform var(--t-press) var(--spring); }
 .sg-chord small { font-size: 12px; line-height: 15px; opacity: .8; letter-spacing: 0; }
 .sg-chord.plain { color: var(--ink); border: 1.5px solid var(--ink-3); font: 650 14px/17px var(--font-ui); letter-spacing: 0; }
-.sg-clues { margin-top: var(--s3); font-size: 15px; line-height: 21px; }
-.sg-clues p { margin: 0 0 var(--s2); }
+.sg-clues { grid-column: 1 / -1; font-size: 15px; line-height: 21px; }
+.sg-clues:empty { display: none; }
+.sg-clues p { margin: 0 0 var(--s1); }
+.sg-wide { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
 .sg-dots { display: inline-flex; gap: 4px; margin-right: var(--s2); vertical-align: middle; }
 .sg-dots i { min-width: 26px; height: 26px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 13px; font: 700 13px var(--font-serif); background: var(--c); color: var(--on-field); border: 2px solid var(--c); }
 .sg-dots i[data-in='false'] { background: transparent; color: var(--ink); }
-.sg-verdict { flex: none; display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--s2); padding: var(--s2) var(--margin); }
+.sg-verdict { flex: none; border-top: var(--hair) solid var(--rule); display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--s2); padding: var(--s2) var(--margin); }
+.sg-verdict + .sg-play { border-top: 0; }
 .sg-verdict .btn { min-height: 50px; }
 .sg-play { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s2) var(--margin) 0; border-top: var(--hair) solid var(--rule); }
 .sg-go { width: 52px; height: 52px; padding: 0; display: grid; place-items: center; flex: none; box-shadow: none; }

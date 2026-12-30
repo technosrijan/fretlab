@@ -146,3 +146,4 @@ Release 2, step 1 of the plan. Lab, Songs: open a recording, mark the bars, loop
 - **The recording** goes past the bus compressor, which is set for FretLab's own instruments, and is levelled to one loudness. It sits in its own database (`fretlab-songs`), stays on the phone and is not in backups. Songs are held to 15 minutes, because an open minute costs about 20 MB.
 - **Charts** live in the `progressions` store with a `song` field, so backups carry them without a new schema.
 - **Colour**: a song's screens take its home note once home is found, and stay plain ink until then. A settled bar is filled with its root's colour, an unsettled one is only outlined.
+- **1.4.1**, from the first look at the live site: the clues sit above Not sure and That’s it, where they show without scrolling; the notes in Find home stay in place while you try them; Play starts over once the recording has ended; the tap pad takes a key press.

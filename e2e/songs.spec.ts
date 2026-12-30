@@ -21,6 +21,8 @@ test('a song: open, mark, find home, bass, chord, compare, and still there after
   await page.locator('#song-file').setInputFiles({ name: '01 - Made up band.wav', mimeType: 'audio/wav', buffer: wav(made.x) });
   await expect(page.locator('#bars-how')).toBeVisible({ timeout: 20_000 }); await shot(page, '31-mark'); await sane(page, 'mark the bars'); await inView(page, '#bars-use');
   await page.locator('#bars-play').click(); await expect(page.locator('#bars-tap')).toBeEnabled();
+  // at the end of the recording, Play starts over
+  await page.locator('.sg-wave').click({ position: { x: 350, y: 20 } }); await expect(page.locator('#bars-play')).toContainText('Play', { timeout: 10_000 }); await page.locator('#bars-play').click(); await expect(page.locator('.sg-mark .row .hint').first()).toHaveText(/0:0\d/); await page.locator('#bars-play').click(); await page.locator('.sg-wave').click({ position: { x: 350, y: 20 } }); await page.locator('#bars-play').click();
   // a finger on beat 1, five bars running, a little early and late like a real one
   const t0 = Date.now(), late = [40, -30, 20, -50, 30];
   for (let i = 0; i < 5; i++) { const at = t0 + 300 + 2000 * (i + 1) + late[i]; await page.waitForTimeout(Math.max(0, at - Date.now())); await page.locator('#bars-tap').dispatchEvent('pointerdown'); }
@@ -30,10 +32,10 @@ test('a song: open, mark, find home, bass, chord, compare, and still there after
   await page.waitForTimeout(500); const g = (await stored(page)).song.grid!.marks[0]; expect(g.len).toBeCloseTo(2, 1);
   const beat = (((g.at - made.lead) % 0.5) + 0.75) % 0.5 - 0.25; expect(Math.abs(beat), `bar line ${beat} s from a beat`).toBeLessThan(0.05);
 
-  await page.locator('#first-home').click(); await sane(page, 'find home'); await page.locator('#home-play').click(); await page.locator('.sheet [data-pc="0"]').click(); await page.locator('#home-major').click(); await shot(page, '35-home'); await sane(page, 'home chosen');
+  await page.locator('#first-home').click(); await sane(page, 'find home'); await page.locator('#home-play').click(); const where = () => page.locator('.sheet [data-pc="0"]').boundingBox(); const before = await where(); await page.locator('.sheet [data-pc="0"]').click(); expect(await where()).toEqual(before); await page.locator('#home-major').click(); await shot(page, '35-home'); await sane(page, 'home chosen');
   await page.locator('#home-set').click(); await expect(page.locator('.sheet')).toHaveCount(0); await filled(page); await shot(page, '36-bass'); await sane(page, 'bass step'); await inView(page, '#lift-bass');
   await page.locator('#song-work [data-pc="0"]').click(); await page.locator('#to-chord').click(); await shot(page, '37-chords'); await sane(page, 'chord step');
-  await page.locator('[data-chord="C"]').click(); await expect(page.locator('#clues')).toContainText('Loud in this bar'); await page.locator('main').evaluate((m) => m.scrollTo(0, 9999)); await shot(page, '38-clues'); await sane(page, 'clues'); await inView(page, '#thats-it');
+  await page.locator('[data-chord="C"]').click(); await expect(page.locator('#clues')).toContainText('Loud in this bar'); await inView(page, '#clues'); await sane(page, 'clues, not scrolled'); await shot(page, '38-clues'); await sane(page, 'clues'); await inView(page, '#thats-it');
   await page.locator('#thats-it').click(); await expect(cell(page, 1)).toHaveAttribute('data-mark', 'sure');
   for (const [pc, name, sure] of [[9, 'Am', true], [5, 'F', true], [7, 'G7', false]] as const) { await page.locator(`#song-work [data-pc="${pc}"]`).click(); await page.locator('#to-chord').click(); await page.locator(`[data-chord="${name}"]`).click(); await page.locator(sure ? '#thats-it' : '#not-sure').click(); }
   await page.locator('#bars-prev').click(); await expect(cell(page, 4)).toHaveAttribute('data-mark', 'unsure');
