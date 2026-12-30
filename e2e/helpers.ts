@@ -93,7 +93,7 @@ export async function outline(p: Page, name: string) {
         else if (n.nodeType === 3 && n.textContent!.trim()) {
           const t = n.textContent!, g = document.createRange(); let from = 0, y = NaN, l = 0, last = 0;
           const put = (to: number) => { if (t.slice(from, to).trim()) out.push(['t', [inner.left, inner.top, inner.right, inner.bottom].map(Math.round), [Math.round(l * 10) / 10, Math.round(y * 10) / 10, Math.round(last * 10) / 10, 0], t.slice(from, to), parseFloat(cs.fontSize), Number(cs.fontWeight), hex(cs.color)]); };
-          for (let i = 0; i < t.length; i++) { g.setStart(n, i); g.setEnd(n, i + 1); const q = g.getBoundingClientRect(); if (!q.width) continue; if (Math.abs(q.top - y) > 2) { if (!Number.isNaN(y)) put(i); from = i; y = q.top; l = q.left; } last = q.right; }
+          for (let i = 0; i < t.length; i++) { g.setStart(n, i); g.setEnd(n, i + 1); const q = g.getBoundingClientRect(); if (!q.width) continue; if (!(Math.abs(q.top - y) <= 2)) { if (!Number.isNaN(y)) put(i); from = i; y = q.top; l = q.left; } last = q.right; }
           put(t.length);
         }
       }
