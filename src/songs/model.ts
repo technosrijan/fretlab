@@ -3,7 +3,7 @@ import { type Analysis, analyze, isDiatonic } from '../theory/analyze';
 import { type Chord, chord, chordName, chordPcs, chordString, diatonic } from '../theory/chords';
 import { type Key, key, keyName, pickerKeys } from '../theory/keys';
 import { parseChord } from '../theory/parse';
-import { display, pc } from '../theory/pitch';
+import { type Note, display, pc } from '../theory/pitch';
 import { spellPc } from '../theory/spelling';
 import { type Grid, barAt, barEnd, barOf } from './bars';
 
@@ -128,9 +128,10 @@ export const barText = (x: Bar) => x.map((g) => { const c = readChord(g.chord); 
 
 /* ---------- which chords to offer over a bass note ---------- */
 export interface Offer { inKey: Chord[]; other: Chord[] }
-export function chordsOver(bass: number, k: Key | null): Offer {
+/** `name` is how the bar's own chord spells that note, so F♯m7♭5 isn't followed by a row of G♭ chords. */
+export function chordsOver(bass: number, k: Key | null, name?: Note): Offer {
   const over = (c: Chord) => (pc(c.root) === bass ? c : chord(c.root, c.quality, spellPc(bass, k ?? undefined)));
-  const root = spellPc(bass, k ?? undefined), plain = ['maj', 'min', '7', 'm7', 'maj7', 'sus4'].map((q) => chord(root, q));
+  const root = (!k && name) || spellPc(bass, k ?? undefined), plain = ['maj', 'min', '7', 'm7', 'maj7', 'sus4'].map((q) => chord(root, q));
   if (!k) return { inKey: [], other: [...plain, ...[[8, 'maj'], [9, 'min'], [5, 'maj'], [5, 'min']].map(([s, q]) => chord(spellPc((bass + (s as number)) % 12), q as string, root))] };
   const own = ([3, 4] as const).flatMap((n) => diatonic(k, n).flatMap((x) => (x.alt ? [x.chord, x.alt] : [x.chord]))).filter((c) => chordPcs(c).includes(bass)).map(over);
   const rank = (c: Chord) => (c.bass ? 2 : 0) + (chordPcs(c).length > 3 ? 1 : 0);

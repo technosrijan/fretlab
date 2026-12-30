@@ -86,7 +86,12 @@ export function SongScreen() {
     return loudNotes(noteStrengths(player.mono, player.sr, a + at.half * w, a + (at.half + 1) * w), c);
   }, [real, cur.chord, at.bar, at.half, bar.length, d.grid]);
   const strange = loud.filter((x) => !x.inChord).map((x) => display(spellPc(x.pc, k ?? undefined)));
-  const other = otherTime(d, at.bar), offer = useMemo(() => (cur.bass === undefined ? null : chordsOver(cur.bass, k)), [cur.bass, d.key]);
+  const other = otherTime(d, at.bar), offer = useMemo(() => {
+    if (cur.bass === undefined) return null;
+    const own = c && pc(c.bass ?? c.root) === cur.bass ? c.bass ?? c.root : undefined, o = chordsOver(cur.bass, k, own);
+    // the bar's own chord is always among those shown
+    return c && ![...o.inKey, ...o.other].some((x) => chordName(x) === chordName(c)) ? { ...o, other: [c, ...o.other] } : o;
+  }, [cur.bass, cur.chord, d.key]);
   const part = partAt(d, from), wash = songHome() !== null;
 
   const chip = (x: Chord) => (
