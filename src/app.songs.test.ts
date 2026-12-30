@@ -42,6 +42,11 @@ describe('a chart', () => {
     expect($('#song-where').textContent).toContain('Verse');
     await click('#bars-next'); expect($('#song-where').textContent).toContain('Chorus'); expect(document.querySelectorAll('[data-bar="7"]').length).toBe(2);
   });
+  it('spells the lowest note the way its chord does', async () => {
+    await paste('| F#m7b5 | Am Am7/G | Bbmaj7/D |'); await click('#first-skip-home');
+    expect(cell(1).querySelector('small')!.textContent).toBe('F♯'); expect(cell(2, 1).querySelector('small')!.textContent).toBe('/G');
+    expect($('#clues')).toBeTruthy(); const s = [...document.querySelectorAll<HTMLElement>('[aria-label="What to find"] button')]; s[0].click(); await wait(); expect($('#song-work [data-pc="6"]').textContent).toBe('F♯');
+  });
   it('finds home, then the bass, then a chord over it, and says nothing until there is a guess', async () => {
     await click('#song-blank');
     expect(document.documentElement.dataset.tint).toBe('ink'); expect($('#song-first')).toBeTruthy();

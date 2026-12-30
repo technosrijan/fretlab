@@ -11,6 +11,7 @@ import { attach, closeSong, openSong, removeSong, song, songHome, songView, soun
 import { markPractice } from '../../state/session';
 import { settings } from '../../state/settings';
 import { type Chord, chord, chordName } from '../../theory/chords';
+import type { Key } from '../../theory/keys';
 import { numeral } from '../../theory/numerals';
 import { display, pc } from '../../theory/pitch';
 import { QUALITIES } from '../../theory/qualities';
@@ -28,6 +29,8 @@ import { Wave } from './Wave';
 
 type Size = 1 | 2 | 4 | 8;
 type Open = null | 'home' | 'more' | 'any' | 'copy' | 'name' | 'delete' | 'bar';
+/** The lowest note's name, spelled the way its chord spells it: F♯m7♭5 stands on F♯, never on G♭. */
+const lowName = (p: number, c: Chord | null, k?: Key) => display(c && pc(c.bass ?? c.root) === p ? c.bass ?? c.root : spellPc(p, k));
 const PARTS = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Bridge', 'Solo', 'Outro'];
 const play = (specs: { midi: number; string?: number }[]) => { audio.unlock(true); if (!audio.live) return; if (!songPlaying.peek() || player.hear === 'song') audio.stopAll('music', 0.05); audio.scheduleNotes(specs, audio.now + 0.02, { tone: 'guitar', dir: specs.length > 1 ? 'down' : 'block', dur: 1.8 }); };
 
@@ -37,7 +40,7 @@ export function SongScreen() {
   const [size, setSize] = useState<Size>(4);
   const [from, setFrom] = useState(lo);
   const [at, setAt] = useState<{ bar: number; half: number }>({ bar: lo, half: 0 });
-  const [step, setStep] = useState<'bass' | 'chord'>('bass');
+  const [step, setStep] = useState<'bass' | 'chord'>(barOfChart(d, lo)[0]?.bass === undefined ? 'bass' : 'chord');
   const [hear, setHear] = useState<Hear>('song');
   const [rate, setRate] = useState(1);
   const [lift, setLift] = useState(false);
@@ -60,7 +63,7 @@ export function SongScreen() {
   const toggle = () => { if (playing) player.stop(); else loop(); };
   const go = (a: number, m: Size = size, sel = a, half = 0) => {
     const f = Math.max(lo, Math.min(a, Math.max(lo, hi - m + 1)));
-    setFrom(f); setSize(m); setAt({ bar: Math.max(f, Math.min(sel, f + m - 1, hi)), half }); if (f !== from || m !== size) again({ from: f, size: m });
+    const b = Math.max(f, Math.min(sel, f + m - 1, hi)); setFrom(f); setSize(m); setAt({ bar: b, half }); if (b !== at.bar) setStep(barOfChart(song.peek()!.data, b)[half]?.bass === undefined ? 'bass' : 'chord'); if (f !== from || m !== size) again({ from: f, size: m });
   };
   const choose = (b: number, half: number) => { const x = barOfChart(song.peek()!.data, b)[half] ?? {}; setAt({ bar: b, half }); setStep(x.bass === undefined ? 'bass' : 'chord'); main.current?.scrollTo?.({ top: 0 }); };
   useEffect(() => () => player.stop(), []);
@@ -120,12 +123,12 @@ export function SongScreen() {
           {bars.map((b) => (
             <div key={b} class="sg-bar">
               {barOfChart(d, b).map((x, h) => {
-                const y = readChord(x.chord), low = x.bass !== undefined ? display(spellPc(x.bass, k ?? undefined)) : null, col = y ? pc(y.root) : x.bass;
+                const y = readChord(x.chord), narrow = barOfChart(d, b).length > 1, low = x.bass !== undefined ? lowName(x.bass, y, k ?? undefined) : null, col = y ? pc(y.root) : x.bass;
                 return (
                   <button key={h} class="sg-cell" data-mark={x.mark ?? 'open'} data-on={at.bar === b && at.half === h} data-bar={no(b)} aria-pressed={at.bar === b && at.half === h}
                     aria-label={`Bar ${no(b)}${h ? ', second half' : ''}: ${y ? chordName(y) : low ? `bass ${low}` : 'empty'}${x.mark === 'sure' ? ', settled' : x.mark === 'unsure' ? ', not sure' : ''}`}
                     style={col === undefined ? '' : x.mark === 'sure' ? `background:${noteColor(col)};color:var(--on-field)` : `border-color:${noteColor(col)}`} onClick={() => choose(b, h)}>
-                    <b>{y ? <ChordName chord={y} delta={delta} /> : x.said && !low ? x.said : '–'}{x.mark === 'unsure' && '?'}</b><small>{low ? (y && !y.bass ? low : y ? '' : low) : no(b)}</small>
+                    <b>{y ? <ChordName chord={narrow ? { ...y, bass: undefined } : y} delta={delta} /> : x.said && !low ? x.said : '–'}{x.mark === 'unsure' && '?'}</b><small>{y?.bass ? (narrow ? `/${low}` : '') : low ?? no(b)}</small>
                   </button>
                 );
               })}
@@ -146,14 +149,14 @@ export function SongScreen() {
             {step === 'bass' ? (
               <>
                 <p class="hint" style="margin:var(--s1) 0 0">Which note is lowest? Tap to hear each one over the loop.</p>
-                <div class="sg-notes" role="group" aria-label="Lowest note">{Array.from({ length: 12 }, (_, i) => (i + (k ? pc(k.tonic) : 0)) % 12).map((p) => <button key={p} class="sg-note" aria-pressed={cur.bass === p} data-pc={p} style={`background:${noteColor(p)}`} onClick={() => setBass(p)}>{display(spellPc(p, k ?? undefined))}</button>)}</div>
+                <div class="sg-notes" role="group" aria-label="Lowest note">{Array.from({ length: 12 }, (_, i) => (i + (k ? pc(k.tonic) : 0)) % 12).map((p) => <button key={p} class="sg-note" aria-pressed={cur.bass === p} data-pc={p} style={`background:${noteColor(p)}`} onClick={() => setBass(p)}>{lowName(p, cur.bass === p ? c : null, k ?? undefined)}</button>)}</div>
                 <button class="btn big" id="to-chord" disabled={cur.bass === undefined} onClick={() => setStep('chord')}>Now the chord</button>
               </>
             ) : !offer ? <><p class="hint">Find the bass note first. It narrows the chords down to a few.</p><button class="btn small" id="any-chord" onClick={() => setOpen('any')}>Any chord</button></> : (
               <>
                 {cur.said && <p class="hint" id="cell-said">Your chart said {cur.said}.</p>}
-                {offer.inKey.length > 0 && <><p class="caption sg-cap">In {keyLabel(k!)}, with {display(spellPc(cur.bass!, k!))} lowest</p><div class="sg-chords" id="chords-in">{offer.inKey.map(chip)}</div></>}
-                <p class="caption sg-cap">{k ? 'Outside the key' : `With ${display(spellPc(cur.bass!))} lowest`}</p>
+                {offer.inKey.length > 0 && <><p class="caption sg-cap">In {keyLabel(k!)}, with {lowName(cur.bass!, c, k!)} lowest</p><div class="sg-chords" id="chords-in">{offer.inKey.map(chip)}</div></>}
+                <p class="caption sg-cap">{k ? 'Outside the key' : `With ${lowName(cur.bass!, c)} lowest`}</p>
                 <div class="sg-chords" id="chords-out">{offer.other.map(chip)}<button class="sg-chord plain" id="any-chord" onClick={() => setOpen('any')}>Any chord</button></div>
                 {c && (
                   <div class="sg-clues" id="clues" aria-live="polite">
@@ -238,7 +241,7 @@ function AnyChord({ now, bass, onPick, onClose }: { now: Chord | null; bass?: nu
       <div class="sg-notes">{Array.from({ length: 12 }, (_, p) => <button key={p} class="sg-note" aria-pressed={root === p} data-pc={p} style={`background:${noteColor(p)}`} onClick={() => make(p, q)}>{display(spellPc(p, k))}</button>)}</div>
       <p class="caption">Chord</p>
       <div class="chips">{QUALITIES.map((x) => <button key={x.id} class="chip" aria-pressed={q === x.id} data-q={x.id} onClick={() => make(root, x.id)}><QualitySymbol symbol={x.symbol || 'maj'} delta={delta} /></button>)}</div>
-      {bass !== undefined && <p class="hint">{display(spellPc(bass, k))} stays the lowest note.</p>}
+      {bass !== undefined && <p class="hint">{lowName(bass, now, k)} stays the lowest note.</p>}
       <button class="btn primary big" id="any-done" style="margin-top:var(--s3)" onClick={onClose}>Done</button>
     </Sheet>
   );

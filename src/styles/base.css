@@ -417,7 +417,7 @@ input[type='range'] { accent-color: var(--signal); }
 .sg-wave .ln { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink-3); opacity: .55; }
 .sg-wave .hd { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .sg-wave .hd::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2.5px; border-radius: 2px; background: var(--ink); }
-.sg-cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sg-cells { margin-top: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .sg-cells[data-n='1'] { grid-template-columns: 1fr; } .sg-cells[data-n='2'] { grid-template-columns: 1fr 1fr; } .sg-cells[data-n='3'] { grid-template-columns: repeat(3, 1fr); }
 .sg-bar { display: flex; gap: 3px; min-width: 0; }
 .sg-cell { flex: 1; min-width: 0; min-height: 58px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid var(--rule); border-radius: 14px; overflow: hidden; touch-action: manipulation; transition: transform var(--t-press) var(--spring); }
@@ -426,7 +426,7 @@ input[type='range'] { accent-color: var(--signal); }
 .sg-cell[data-mark='unsure'] { border-style: dashed; }
 .sg-cell[data-on='true'] { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4.5px var(--ink); z-index: 1; }
 .sg-cell b { font: 750 17px/21px var(--font-serif); letter-spacing: -.02em; white-space: nowrap; }
-.sg-bar:has(.sg-cell + .sg-cell) .sg-cell b { font-size: 13px; }
+.sg-bar:has(.sg-cell + .sg-cell) .sg-cell b { font-size: 12.5px; }
 .sg-cell small { font: 600 12px/14px var(--font-ui); min-height: 14px; opacity: .8; }
 .sg-work { margin-top: var(--s4); }
 .sg-work .btn.big { margin-top: var(--s3); }
@@ -435,7 +435,7 @@ input[type='range'] { accent-color: var(--signal); }
 .sg-note:active, .sg-chord:active { transform: scale(.94); }
 .sg-note[aria-pressed='true'], .sg-chord[aria-pressed='true'] { box-shadow: 0 0 0 2.5px var(--ground), 0 0 0 5px var(--ink); }
 .sheet .sg-note[aria-pressed='true'] { box-shadow: 0 0 0 2.5px var(--sheet), 0 0 0 5px var(--ink); }
-.sg-cap { margin: var(--s3) 0 var(--s1); font-size: 13px; color: var(--ink-2); }
+.sg-cap { margin: var(--s3) 0 var(--s2); font-size: 13px; color: var(--ink-2); }
 .sg-chords { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .sg-chord { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 54px; padding: 4px 2px; border-radius: 14px; color: var(--on-field); font: 750 17px/20px var(--font-serif); letter-spacing: -.02em; touch-action: manipulation; white-space: nowrap; transition: transform var(--t-press) var(--spring); }
 .sg-chord small { font-size: 12px; line-height: 15px; opacity: .8; letter-spacing: 0; }
