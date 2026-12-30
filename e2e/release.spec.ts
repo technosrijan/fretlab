@@ -4,11 +4,18 @@ import { type Page, expect, test } from '@playwright/test';
 const shot = async (p: Page, name: string) => { await p.waitForTimeout(450); await p.screenshot({ path: `shots/${test.info().project.name}-${name}.png` }); };
 /** The parts of an iPhone 15 that the test browser leaves out: the status bar and the home bar. */
 const asPhone = (p: Page) => p.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.documentElement.style.setProperty('--safe-t', '59px'); document.documentElement.style.setProperty('--safe-b', '34px'); }));
-test.beforeEach(({ page }) => asPhone(page));
+/** Today alternates Bass with Progressions, so the checks run at noon on set days, whatever day it is outside. The clock still ticks. */
+const BASS_DAY = new Date(2026, 11, 29, 12), OTHER_DAY = new Date(2026, 11, 30, 12);
+let today = BASS_DAY;
+async function onDay(p: Page, noon: Date) {
+  today = noon;
+  await p.addInitScript((shift) => { const Real = Date; globalThis.Date = class extends Real { constructor(...a: unknown[]) { if (a.length) super(...(a as [number])); else super(Real.now() + shift); } static now() { return Real.now() + shift; } } as DateConstructor; }, noon.getTime() - Date.now());
+}
+test.beforeEach(async ({ page }, info) => { await asPhone(page); await onDay(page, info.title.startsWith('the other day') ? OTHER_DAY : BASS_DAY); });
 const tab = (p: Page, name: string) => p.locator('.tab', { hasText: name }).click();
-const day = (back: number) => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const day = (back: number) => { const d = new Date(today); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** Bring in a backup made by FretLab 1.1, the way a person would: Settings, Import, Replace. */
-async function with11(p: Page) {
+async function with11(p: Page, why = 'right 4 times in 9') {
   const b = JSON.parse(readFileSync('e2e/backup-1.1.json', 'utf8'));
   b.data.days = [[1, 14.2], [2, 25], [3, 6], [6, 31], [8, 9], [9, 12], [13, 4], [20, 22]].map(([n, m]) => [day(n), { date: day(n), minutes: m, sessions: 1 }]);
   b.data.kv.find((e: [string]) => e[0] === 'levels')[1]['ear:think'] = { current: 1, unlocked: 4 };
@@ -17,7 +24,7 @@ async function with11(p: Page) {
   await p.locator('input[type=file]').setInputFiles({ name: 'fretlab-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(b)) });
   await expect(p.getByText('8 practice days, 1 saved progression')).toBeVisible();
   await p.getByRole('button', { name: 'Replace' }).click();
-  await expect(p.locator('#today-why')).toContainText('right 4 times in 9');
+  await expect(p.locator('#today-why')).toContainText(why);
 }
 /** What a person would see go wrong: sideways scroll, tiny buttons, cut-off or overlapping text, text too faint to read. */
 async function sane(p: Page, where: string, fits = false) {
@@ -85,6 +92,11 @@ test('a 1.1 backup comes in whole, and Today, Progress and Ear read from it', as
   for (const id of ['progressions', 'degrees', 'qualities', 'sing']) { await page.locator('.back').click(); await page.locator(`#ear-${id}`).click(); await page.waitForTimeout(300); if (await page.locator('.sheetx').count()) { await page.locator('.sheetx').click(); await expect(page.locator('.sheet')).toHaveCount(0); } await shot(page, `07-${id}`); await sane(page, id); }
   await page.locator('.back').click(); await tab(page, 'Lab'); await shot(page, '08-lab'); await sane(page, 'lab');
   await tab(page, 'Neck'); await shot(page, '09-neck'); await sane(page, 'neck');
+});
+
+test('the other day, Today opens with something new', async ({ page }) => {
+  await with11(page, 'You have not tried this one');
+  await expect(page.locator('.pickname')).toHaveText('In your head'); await expect(page.locator('main')).toContainText('Progressions'); await shot(page, '03-today-other'); await sane(page, 'today, other day'); await filled(page); await inView(page, '#start-session');
 });
 
 test('In your head, start to answer, at every level', async ({ page }) => {
