@@ -11,6 +11,7 @@ import { earModule } from '../modules/ear/route';
 import { DRILL_IDS, DROP2_UNLOCK, type DrillId, itemsFor } from '../modules/neck/drills';
 import { levelOf, neckDrilling, neckLaunch } from '../modules/neck/state';
 import { settings } from './settings';
+import { song } from '../songs/state';
 
 export const days = signal<DayRecord[]>([]);
 export const snapshots = signal<SnapshotRecord[]>([]);
@@ -41,7 +42,7 @@ const put = (s: Session | null) => { session.value = s; writeKv(SAVED, s && { ..
 /* ---------- practice time: every exercise counts, in a set or on its own ---------- */
 const clock = new ActiveClock();
 let answered = false;
-export const practising = () => earModule.value !== null || neckDrilling.value;
+export const practising = () => earModule.value !== null || neckDrilling.value || (song.value !== null && tab.value === 'lab');
 
 /** A tap or an answer while practising. Time is only written down once something has been answered. */
 export function markPractice(now = Date.now(), answer = false) {

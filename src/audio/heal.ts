@@ -2,6 +2,7 @@ import { audio } from './engine';
 import { audioSick } from './state';
 import { drone } from './drone';
 import { transport } from './transport';
+import { player } from '../songs/player';
 
 /** The open exercise puts its replay here: after iOS cuts the sound, the tap that heals it also plays the question again. */
 export const healReplay: { current: ((e: Event) => void) | null } = { current: null };
@@ -13,7 +14,7 @@ export const onControl = (e: Event) => !!(e.target as Element | null)?.closest?.
  * `onHealTap(wasSick, target)` lets the host replay the current chord on the first healing tap.
  */
 export function bootAudio(opts: { onSick?: () => void; onHeal?: () => void; onHealTap?: (wasSick: boolean, e: Event) => void } = {}) {
-  audio.onSick = () => { audioSick.value = true; transport.stop(); opts.onSick?.(); };
+  audio.onSick = () => { audioSick.value = true; transport.stop(); player.stop(); opts.onSick?.(); };
   audio.onHeal = () => { audioSick.value = false; opts.onHeal?.(); };
   const healTap = (e: Event) => { const was = audio.sick; audio.unlock(true); opts.onHealTap?.(was, e); };
   document.addEventListener('touchend', healTap, { capture: true, passive: true });
@@ -21,9 +22,9 @@ export function bootAudio(opts: { onSick?: () => void; onHeal?: () => void; onHe
   document.addEventListener('keydown', (e) => { if (!e.metaKey && !e.ctrlKey && !e.altKey) audio.unlock(true); }, { capture: true });
   // Hidden: stop transport and drone (iOS throttles timers and the engine sleeps). Do not auto-resume.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { transport.stop(); drone.stop(); audio.sleep(); } else audio.suspect = true;
+    if (document.hidden) { transport.stop(); player.stop(); drone.stop(); audio.sleep(); } else audio.suspect = true;
   });
-  window.addEventListener('pagehide', () => { transport.stop(); drone.stop(); audio.sleep(); });
+  window.addEventListener('pagehide', () => { transport.stop(); player.stop(); drone.stop(); audio.sleep(); });
   window.addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) audio.suspect = true; });
   window.addEventListener('blur', () => { audio.suspect = true; });   // Control Center / notification shade
   window.addEventListener('focus', () => { audio.suspect = true; });
@@ -35,7 +36,7 @@ export function bootAudio(opts: { onSick?: () => void; onHeal?: () => void; onHe
   } catch { /* unsupported */ }
   try { // lock-screen / Control Center play-pause: stop cleanly instead of letting iOS freeze the context
     if ('mediaSession' in navigator) (['play', 'pause', 'stop'] as MediaSessionAction[]).forEach((a) => {
-      try { navigator.mediaSession.setActionHandler(a, () => { transport.stop(); audio.stopAll('all', 0.05); audio.suspect = true; }); } catch { /* ignore */ }
+      try { navigator.mediaSession.setActionHandler(a, () => { transport.stop(); player.stop(); audio.stopAll('all', 0.05); audio.suspect = true; }); } catch { /* ignore */ }
     });
   } catch { /* ignore */ }
   try { navigator.mediaDevices?.addEventListener?.('devicechange', () => { audio.suspect = true; }); } catch { /* ignore */ }

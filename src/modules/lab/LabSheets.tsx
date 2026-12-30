@@ -16,6 +16,7 @@ import type { Family } from '../../guitar/fretboard';
 import { type PaletteEntry, PRESETS, type Preset, palette, slotsFromText } from './model';
 import { useLongPress } from './useLongPress';
 import { haptic } from '../../ui/haptics';
+import type { Rec } from '../../songs/model';
 import { getStore } from '../../store/persist';
 import type { SavedProgression } from '../../store/schema';
 
@@ -160,7 +161,7 @@ export function PresetsSheet({ saved, onPreset, onSaved, onDeleteSaved, onClose 
 }
 
 export async function listSaved(): Promise<SavedProgression[]> {
-  try { return ((await getStore().getAll('progressions')) as SavedProgression[]).sort((a, b) => b.updated - a.updated); } catch { return []; }
+  try { return ((await getStore().getAll('progressions')) as Rec[]).filter((p) => !p.song).sort((a, b) => b.updated - a.updated); } catch { return []; }
 }
 
 /* ---------- bpm ---------- */

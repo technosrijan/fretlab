@@ -1,3 +1,4 @@
+import { clearAudio } from '../../songs/files';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Sheet } from '../../app/Sheet';
 import { toast } from '../../app/Toast';
@@ -88,7 +89,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <button class="btn" id="import" onClick={() => file.current?.click()}>Import backup</button>
         <input ref={file} type="file" accept="application/json,.json" style="display:none" onChange={onFile} />
       </div>
-      <p class="hint">Everything stays on this device. Export a backup now and then, especially before clearing Safari data.</p>
+      <p class="hint">Everything stays on this device. Backups hold your song charts, not the recordings. Export a backup now and then, especially before clearing Safari data.</p>
       {pending && (
         <div class="ident" style="margin:0 calc(var(--margin) * -1)">
           <span>{pending.text}</span>
@@ -98,7 +99,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
       <div class="row">
         <button class="btn" id="reset" onClick={() => {
           if (!armedReset) { setArmedReset(true); return; }
-          void (async () => { seal(true); model.sealed = true; const st = getStore(); for (const n of ['kv', 'items', 'snapshots', 'days', 'sessions', 'progressions'] as const) await st.clear(n); location.reload(); })();
+          void (async () => { seal(true); model.sealed = true; const st = getStore(); for (const n of ['kv', 'items', 'snapshots', 'days', 'sessions', 'progressions'] as const) await st.clear(n); await clearAudio(); location.reload(); })();
         }}>{armedReset ? 'Tap again to erase all progress' : 'Reset all progress'}</button>
       </div>
 

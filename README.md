@@ -6,7 +6,7 @@ Live at **https://technosrijan.github.io/fretlab/**. Open it in Safari on the iP
 The original ChordLab ear trainer was retired in 1.1.0: its training lives in Ear, Qualities. Its code is at commit
 `0ca4260`, in the history of `main`, and https://technosrijan.github.io/fretlab/legacy/ shows a short goodbye page that clears the old offline copy.
 
-Version 1.3.1. Every push to `main` runs `.github/workflows/pages.yml`: tests, build (base path `/fretlab/`), the screens
+Version 1.4.0. Every push to `main` runs `.github/workflows/pages.yml`: tests, build (base path `/fretlab/`), the screens
 in Safari's engine at iPhone 15 size, then deploy to GitHub Pages. Pushes to `claude/**` run the same checks without deploying.
 
 ```
@@ -21,7 +21,7 @@ npm run icons     # regenerate public/icons from design/icon.svg
 npm run screens   # e2e/: WebKit at iPhone 15 size, both themes, pictures in shots/ (npx playwright install webkit first)
 ```
 
-Status: all milestones M0 to M9 are built. Today (one thing to start with in the day's home colour, the rest of a short set, progress, settings), Lab, Neck, Ear (Degrees, In your head, Bass, Progressions, Qualities, Sing) work offline. Only Sing needs the mic; nothing in Ear needs a guitar. Initial JS is about 96 KB gzipped, precache about 1.7 MB. See DECISIONS.md for every judgement call.
+Status: all milestones M0 to M9 are built. Today (one thing to start with in the day's home colour, the rest of a short set, progress, settings), Lab (with Songs: work a song out by ear from a file on the phone), Neck, Ear (Degrees, In your head, Bass, Progressions, Qualities, Sing) work offline. Only Sing needs the mic; nothing in Ear needs a guitar. Initial JS is about 96 KB gzipped, precache about 1.7 MB. See DECISIONS.md for every judgement call.
 
 ## Device checklist (cannot be verified in a headless browser)
 
@@ -36,3 +36,4 @@ Status: all milestones M0 to M9 are built. Today (one thing to start with in the
 9. Start a set, swipe FretLab away, open it again: Today should offer Carry on.
 10. After the next release: the note that a new version is ready, and its Update button.
 11. Home colour (1.3.0): the day's colour should reach behind the clock, the clock should stay readable, and the notes on Today and Ear should sound when touched.
+12. Songs (1.4.0), with a real recording, since every test uses a made-up band: opening an MP3 or M4A from Files; tapping beat 1 on the speaker and then over Bluetooth; how drums sound at 75% and 50%; the lifted bass; whether the loudest notes make sense in a dense mix; a long song staying open without Safari reloading the page.

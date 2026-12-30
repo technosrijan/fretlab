@@ -4,6 +4,7 @@ import { pc } from '../theory/pitch';
 import { labKey } from '../state/lab';
 import { neckKey } from '../modules/neck/state';
 import { tab } from '../app/router';
+import { songHome, songView } from '../songs/state';
 
 /** Pitch class → hue (degrees). Laid out on the circle of fifths so related keys get related colours:
  *  C is gold, G amber, D coral, A pink, E orchid, B violet, F♯ blue, then round through teal and green to F. */
@@ -23,14 +24,16 @@ export const ON_NOTE = 'oklch(.2 .04 285)';
 /** What Ear is asking in: the key of the question, 'none' in an exercise without one, or null for the day's own key. */
 export const earKey = signal<number | 'none' | null>(null);
 /** A colour always means a note. Lab and Neck take the colour of their key's home note, and so does an ear round.
+ *  A song's screens take the song's home note, and stay plain until it is found.
  *  Everything else on Today and Ear takes the day's home note. An exercise without a key keeps plain ink controls. */
-const tintPc = computed(() => (tab.value === 'neck' ? pc(neckKey.value.tonic) : tab.value === 'lab' ? pc(labKey.value.tonic)
+const inSongs = () => tab.value === 'lab' && songView.value !== null;
+const tintPc = computed(() => (inSongs() ? (songView.value === 'list' ? pc(home().tonic) : songHome()) : tab.value === 'neck' ? pc(neckKey.value.tonic) : tab.value === 'lab' ? pc(labKey.value.tonic)
   : tab.value === 'ear' && earKey.value === 'none' ? null : tab.value === 'ear' && typeof earKey.value === 'number' ? earKey.value : pc(home().tonic)));
 export function startKeyTint() {
   return effect(() => {
     const root = document.documentElement, p = tintPc.value;
-    root.dataset.tint = p === null ? 'ink' : tab.value === 'lab' || tab.value === 'neck' ? 'note' : 'day';
-    root.style.setProperty('--hh', String(noteHue(pc(home().tonic))));
+    root.dataset.tint = p === null ? 'ink' : inSongs() ? 'day' : tab.value === 'lab' || tab.value === 'neck' ? 'note' : 'day';
+    root.style.setProperty('--hh', String(noteHue(inSongs() && p !== null ? p : pc(home().tonic))));
     if (p !== null) root.style.setProperty('--h', String(noteHue(p)));
   });
 }

@@ -8,6 +8,8 @@ import { FirstRun } from '../modules/today/FirstRun';
 import { SessionBar } from './SessionBar';
 import { SoundBar } from './SoundBar';
 import { Tour } from './Tour';
+import { Songs } from '../modules/songs/SongsScreen';
+import { songView } from '../songs/state';
 import { NeckScreen } from '../modules/neck/NeckScreen';
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
@@ -24,7 +26,7 @@ export function App() {
   if (location.hash === '#debug') return Dbg ? <Dbg /> : null;
   return (
     <div class="shell">
-      {tab.value === 'neck' ? <NeckScreen /> : tab.value === 'lab' ? <LabScreen /> : tab.value === 'ear' ? <EarScreen /> : <TodayScreen />}
+      {tab.value === 'neck' ? <NeckScreen /> : tab.value === 'lab' ? (songView.value ? <Songs /> : <LabScreen />) : tab.value === 'ear' ? <EarScreen /> : <TodayScreen />}
       <SoundBar />
       <SessionBar />
       <TabBar />

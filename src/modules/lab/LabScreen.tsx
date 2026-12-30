@@ -1,5 +1,6 @@
 import { noteColor } from '../../ui/palette';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { songView } from '../../songs/state';
 import { Header } from '../../app/Header';
 import { toast } from '../../app/Toast';
 import { tab } from '../../app/router';
@@ -164,6 +165,7 @@ export function LabScreen() {
     <>
       <div class="row between" style="padding-right:var(--margin);flex-wrap:nowrap">
         <Header title="Lab" />
+        <button class="btn small" id="lab-songs" style="margin-left:auto" onClick={() => (songView.value = 'list')}>Songs</button>
         <button class="btn small" id="lab-menu" aria-label="Menu" onClick={() => setSheet('menu')}><Icon name="settings" size={20} /> Menu</button>
       </div>
       <main class="screen labscreen" style="padding-bottom:var(--s3)">

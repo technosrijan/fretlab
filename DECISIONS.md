@@ -135,3 +135,14 @@ Today and Ear in 1.2 looked bare because they had no key, so the note rule left 
 - The screen checks now add an iPhone 15's status bar and home bar. That showed one In your head answer needing a scroll, and the close button on the Qualities welcome sheet doing nothing. Both are fixed.
 - **1.3.1**: 1.3.0 was live for under an hour. Its painted page style was called `.field`, a name that rows of controls already had, so the sliders in Settings and three controls in Lab's chord sheet were painted too. The page style is now `.wash`, and the screen checks open Settings and Lab's sheets and fail on any strip in the day's colour.
 
+
+## 1.4.0 · Songs by ear (2026-12-30)
+Release 2, step 1 of the plan. Lab, Songs: open a recording, mark the bars, loop, slow, find home, then the bass and the chord of each bar. To go back: `5a53524` (1.3.1). The store's schema is unchanged; 1.3 shows a song chart as an ordinary saved progression.
+- **The ear judges.** FretLab never marks a guess right or wrong, never fills in a chord, and shows its clues only after a guess. Songs move no levels and no scores, though the time counts as practice.
+- **Clues**: the loudest notes of the bar and which of them the chord lacks (it may be the tune); a chord outside the key; an earlier pass, linked by copying, where the chart differs.
+- **Bars come from the person**: four or more taps on beat 1, a line through them, then a move of a few hundredths onto the nearest strong attacks. Clicks over the song check it. A song that drifts gets a second mark from a later bar.
+- **Slowing** is WSOLA (`songs/stretch.ts`) on the loop only, made when asked for. The loop's end fades into the bar before it, so beat 1 keeps its attack. No library.
+- **Lift the bass** keeps what is under 190 Hz and doubles it an octave up, because an iPhone's speaker has little below that.
+- **The recording** goes past the bus compressor, which is set for FretLab's own instruments, and is levelled to one loudness. It sits in its own database (`fretlab-songs`), stays on the phone and is not in backups. Songs are held to 15 minutes, because an open minute costs about 20 MB.
+- **Charts** live in the `progressions` store with a `song` field, so backups carry them without a new schema.
+- **Colour**: a song's screens take its home note once home is found, and stay plain ink until then. A settled bar is filled with its root's colour, an unsettled one is only outlined.

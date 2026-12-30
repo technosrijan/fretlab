@@ -1,3 +1,4 @@
+import { closeSong } from '../songs/state';
 import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { persisted } from '../store/persist';
@@ -23,7 +24,7 @@ export const TOUR: TourStep[] = [
 export const tourOpen = signal(false);
 let _done: ReturnType<typeof persisted<boolean>> | undefined;
 export const tourDone = () => (_done ??= persisted<boolean>('tourDone', false));
-export const startTour = () => { tourOpen.value = true; };
+export const startTour = () => { void closeSong(null); tourOpen.value = true; };
 
 type Box = { x: number; y: number; w: number; h: number };
 const PAD = 8;
